@@ -1389,7 +1389,30 @@
     text-align: left;
   }
 
-  /* ── Editorial Note ── */
+  /* ── Editorial Note & Disclaimer Blockquote ── */
+  blockquote.book-quote {
+    margin: 0 0 4.2mm;
+    padding: 2.8mm 3.6mm;
+    background: var(--surface);
+    border-left: 2.2pt solid var(--forest);
+    border-top: 0.4pt solid var(--rule);
+    border-right: 0.4pt solid var(--rule);
+    border-bottom: 0.4pt solid var(--rule);
+    font-family: var(--font-sans);
+    font-size: calc(var(--list-sz) - 0.1pt);
+    line-height: 1.62;
+    color: var(--ink);
+    text-align: left;
+    word-break: keep-all;
+  }
+  blockquote.book-quote p {
+    margin: 0;
+    text-indent: 0 !important;
+    text-align: left;
+  }
+  blockquote.book-quote strong {
+    color: var(--forest);
+  }
   p.note {
     margin: 2mm 0 2.8mm;
     padding: 2mm 3mm;
@@ -1541,8 +1564,10 @@
     --m-size: 17px;
     --m-lh: 1.74;
     --m-px: 20px;
-    --m-tbl-size: 13.5px;
-    --m-corr-size: 12.5px;
+    --m-box-size: max(15.5px, calc(var(--m-size) - 1px));
+    --m-note-size: max(15px, calc(var(--m-size) - 2px));
+    --m-tbl-size: max(14.5px, calc(var(--m-size) - 2px));
+    --m-corr-size: 14px;
     --m-sticky-bg: #F3EFE6;
     --m-even-bg: #F9F6F0;
     background: var(--m-bg);
@@ -1558,11 +1583,11 @@
   }
   .mobile-reader.mob-style-2 {
     --m-bg: #FCFBF8; --m-ink: #1E1C19; --m-font: var(--font-sans);
-    --m-title-font: var(--font-sans); --m-lh: 1.62; --m-px: 14px; --m-tbl-size: 13px;
+    --m-title-font: var(--font-sans); --m-lh: 1.62; --m-px: 14px;
   }
   .mobile-reader.mob-style-3 {
     --m-bg: #F8F4EC; --m-ink: #26221D; --m-surface: #EFEAE0; --m-font: var(--font-serif-body);
-    --m-title-font: var(--font-serif-title); --m-lh: 1.82; --m-px: 20px; --m-tbl-size: 14px;
+    --m-title-font: var(--font-serif-title); --m-lh: 1.82; --m-px: 20px;
   }
   .mobile-reader.mob-style-4 {
     --m-bg: #141917; --m-surface: #1D2522; --m-card: #1A211E; --m-ink: #E6E2D8;
@@ -1753,36 +1778,49 @@
     flex-shrink: 0;
   }
 
-  /* Reflowed Mobile Typography Inside .mob-body */
+  /* Reflowed Mobile Typography Inside .mob-body (Boxes & Lists >= 15px, Tables >= 14px) */
   .mob-body .bridge-box {
     background: var(--m-surface);
     border-color: var(--m-rule);
     border-left: 3.5px solid var(--m-gold);
     padding: 11px 13px;
-    margin: 0 0 14px;
-    font-size: 0.92em;
+    margin: 0 0 13px;
+    font-size: var(--m-box-size);
     line-height: 1.66;
     color: var(--m-ink);
   }
-  .mob-body .bridge-label { font-size: 11.5px; color: var(--m-gold); }
+  .mob-body .bridge-label { font-size: 12.5px; color: var(--m-gold); }
+  .mob-body blockquote.book-quote {
+    margin: 0 0 14px;
+    padding: 11px 13px;
+    background: var(--m-surface);
+    border: 1px solid var(--m-rule);
+    border-left: 3.5px solid var(--m-accent);
+    border-radius: 5px;
+    font-family: var(--font-sans);
+    font-size: var(--m-box-size);
+    line-height: 1.64;
+    color: var(--m-ink);
+  }
+  .mob-body blockquote.book-quote strong { color: var(--m-gold); }
   .mob-body .ch-header {
     text-align: left;
     padding-bottom: 10px;
-    margin-bottom: 14px;
+    margin-bottom: 13px;
     border-bottom: 1.5px solid var(--m-accent);
   }
   .mob-body .ch-mark-row { margin-bottom: 4px; gap: 6px; }
   .mob-body .ch-mark-row img { width: 18px; height: 18px; border-radius: 4px; }
-  .mob-body .ch-part { font-size: 12px; color: var(--m-gold); }
+  .mob-body .ch-part { font-size: 12.5px; color: var(--m-gold); }
   .mob-body .ch-title { font-family: var(--m-title-font); font-size: 1.42em; color: var(--m-ink); line-height: 1.3; margin: 2px 0; }
-  .mob-body .ch-kicker { font-size: 12px; color: var(--m-sub); }
+  .mob-body .ch-kicker { font-size: 13px; color: var(--m-sub); }
   .mob-body .summary-box {
     background: var(--m-sum-bg);
     border-top: 2px solid var(--m-gold-bar);
     border-bottom: 1px solid var(--m-rule);
     padding: 11px 13px;
-    margin: 0 0 14px;
-    font-size: 0.94em;
+    margin: 0 0 13px;
+    font-size: var(--m-box-size);
     line-height: 1.66;
     border-radius: 4px;
   }
@@ -1790,7 +1828,7 @@
   .mob-body h2.sec-h2 {
     margin: 14px 0 8px;
     font-family: var(--m-title-font);
-    font-size: 1.1em;
+    font-size: 1.12em;
     color: var(--m-ink);
     gap: 8px;
   }
@@ -1799,7 +1837,7 @@
   .mob-body h3.sec-h3 {
     margin: 12px 0 6px;
     font-family: var(--font-sans);
-    font-size: 0.98em;
+    font-size: 1em;
     color: var(--m-gold);
   }
   .mob-body p {
@@ -1809,20 +1847,27 @@
   }
   .mob-body p.prose-indent { text-indent: 0; }
   .mob-body p.lead-subhead {
-    margin: 12px 0 5px;
-    font-size: 0.92em;
+    margin: 11px 0 5px;
+    font-size: var(--m-box-size);
+    font-weight: 700;
     color: var(--m-gold);
   }
   .mob-body ul, .mob-body ol {
     margin: 0 0 12px;
     padding-left: 20px;
     font-family: var(--font-sans);
-    font-size: 0.9em;
+    font-size: var(--m-box-size);
     line-height: 1.62;
+  }
+  .mob-body li > ul,
+  .mob-body li > ol {
+    font-size: 1em;
+    margin-top: 4px;
+    margin-bottom: 4px;
   }
   .mob-body li { margin-bottom: 5px; }
   .mob-body code {
-    font-size: 0.84em;
+    font-size: 0.9em;
     background: var(--m-surface);
     color: var(--m-ink);
     padding: 1px 4px;
@@ -1836,23 +1881,24 @@
     border-radius: 5px;
     padding: 10px 12px 10px 24px;
     margin: 0 0 10px;
+    font-size: var(--m-box-size);
   }
   .mob-body .lock-block p.result-line {
     background: var(--m-res-bg);
     border-left: 3.5px solid var(--m-accent);
     border-radius: 4px;
-    padding: 9px 12px;
+    padding: 10px 12px;
     margin: 8px 0 0;
-    font-size: 0.88em;
-    line-height: 1.56;
+    font-size: var(--m-box-size);
+    line-height: 1.58;
   }
   .mob-body p.note {
     background: var(--m-surface);
     border-left: 3px solid var(--m-sub);
-    padding: 9px 11px;
+    padding: 9px 12px;
     margin: 10px 0 12px;
-    font-size: 12.5px;
-    line-height: 1.54;
+    font-size: var(--m-note-size);
+    line-height: 1.56;
     color: var(--m-sub);
     border-radius: 4px;
   }
@@ -1860,12 +1906,13 @@
     color: var(--m-pos);
     border-bottom: 1.5px dotted var(--m-gold-bar);
   }
-  .mob-body .toc-block ul { font-size: 14px; line-height: 1.72; }
-  .mob-body .toc-block ul ul { font-size: 13px; color: var(--m-sub); }
+  .mob-body .toc-block ul { font-size: 15.5px; line-height: 1.72; }
+  .mob-body .toc-block ul ul { font-size: 15px; color: var(--m-sub); }
   .mob-body .toc-block strong { color: var(--m-gold); }
-  .mob-body .toc-live-grid { grid-template-columns: 1fr; gap: 4px; font-size: 13.5px; }
+  .mob-body .toc-live-grid { grid-template-columns: 1fr; gap: 4px; font-size: 15px; }
   .mob-body .toc-live-link { padding: 6px 4px; color: var(--m-ink); }
-  .mob-body .toc-live-link .pg-n { font-size: 12px; color: var(--m-gold); }
+  .mob-body .toc-live-link .pg-n { font-size: 13.5px; color: var(--m-gold); }
+  .mob-body.refs-body ol { font-size: var(--m-box-size); line-height: 1.62; }
 
   /* Mobile Figures (100% Width + Tap to Zoom Lightbox!) */
   .mob-body figure.fig-box {
@@ -1932,7 +1979,7 @@
   }
   .mob-body table.book-table tbody tr:nth-child(even) td { background: var(--m-even-bg); }
   .mob-body table.book-table th.num,
-  .mob-body table.book-table td.num { font-size: calc(var(--m-tbl-size) - 0.5px); }
+  .mob-body table.book-table td.num { font-size: var(--m-tbl-size); }
   .mob-body table.book-table td.pos { color: var(--m-pos); }
   .mob-body table.book-table td.neg { color: var(--m-neg); }
 
@@ -5986,6 +6033,17 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         continue;
       }
 
+      // Blockquote (> ...)
+      if (/^>\s*/.test(trimmed)) {
+        const qLines = [];
+        while (i < lines.length && /^>\s*/.test(lines[i].trim())) {
+          qLines.push(lines[i].trim().replace(/^>\s*/, ''));
+          i++;
+        }
+        out.push('<blockquote class="book-quote"><p>' + inlineMd(qLines.join(' ')) + '</p></blockquote>');
+        continue;
+      }
+
       // Headings
       const h2Match = line.match(/^##\s+(.*)$/);
       if (h2Match) {
@@ -6035,6 +6093,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
           /^<img\s+/.test(curTrim) ||
           /^<p\s+class="(note|cap|kicker)"/.test(curTrim) ||
           /^#{1,3}\s+/.test(cur) ||
+          /^>\s*/.test(curTrim) ||
           (curTrim.startsWith('|') && i + 1 < lines.length && isTableSep(lines[i + 1])) ||
           /^\s*(?:-\s+|\d+\.\s+)/.test(cur)
         ) {
@@ -6497,6 +6556,19 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     return { el: art, body: body };
   }
 
+  /* Measure actual used vertical height inside a flex-1 fixed-height body container */
+  function getUsedContentHeight(container) {
+    const last = container.lastElementChild;
+    if (!last) return 0;
+    const cRect = container.getBoundingClientRect();
+    const lRect = last.getBoundingClientRect();
+    const cs = window.getComputedStyle(container);
+    const padB = parseFloat(cs.paddingBottom) || 0;
+    const lcs = window.getComputedStyle(last);
+    const marB = parseFloat(lcs.marginBottom) || 0;
+    return Math.max(0, (lRect.bottom - cRect.top) + marB + padB);
+  }
+
   /* ── Exact Physical-mm DOM Paginator (Screen Page == PDF Page!) ── */
   function paginateAll() {
     applyFormatClasses();
@@ -6746,7 +6818,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
             }
           } else {
             // Ensure at least ~24mm remaining below heading for table header + rows / list start
-            const usedH = curPageObj.body.scrollHeight;
+            const usedH = getUsedContentHeight(curPageObj.body);
             if (maxBodyH - usedH < 92) {
               curPageObj.body.removeChild(node);
               openNewPage(curChapter, false);
@@ -7556,21 +7628,170 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     let curCh = null;
     let lastHead = '';
 
+    function isMobHeadingEl(el) {
+      if (!el || el.nodeType !== 1) return false;
+      const tag = el.tagName;
+      return tag === 'H2' || tag === 'H3' || tag === 'HEADER' || el.classList.contains('lead-subhead');
+    }
+
+    function hasNonHeadingContent(bodyEl) {
+      for (let i = 0; i < bodyEl.children.length; i++) {
+        if (!isMobHeadingEl(bodyEl.children[i])) return true;
+      }
+      return false;
+    }
+
     function openMobPage(ch, isFirst) {
+      // Keep-with-next guarantee: pull any trailing heading(s) off the previous screen onto the new screen!
+      const carryHeadings = [];
+      let carriedChapterId = isFirst ? ch.id : '';
+      if (!isFirst && curPg && curPg.body) {
+        while (curPg.body.lastElementChild && isMobHeadingEl(curPg.body.lastElementChild)) {
+          carryHeadings.unshift(curPg.body.removeChild(curPg.body.lastElementChild));
+        }
+        // If pulling trailing headings emptied the previous page completely, recycle that empty page!
+        if (curPg.body.children.length === 0) {
+          const prevChId = curPg.el.getAttribute('data-chapter-id');
+          if (prevChId) carriedChapterId = prevChId;
+          if (curPg.el.parentNode === host) host.removeChild(curPg.el);
+          if (pages.length > 0 && pages[pages.length - 1] === curPg.el) {
+            pages.pop();
+          }
+          curPg = null;
+        }
+      }
+
       if (curPg && curPg.el.parentNode === host) host.removeChild(curPg.el);
       const num = pages.length + 1;
       curPg = createMobPage(num, ch.runningTitle, {
-        chapterId: isFirst ? ch.id : '',
+        chapterId: carriedChapterId,
         shortNav: ch.shortNav,
         isRefs: Boolean(ch.isRefs)
       });
       host.appendChild(curPg.el);
       pages.push(curPg.el);
+
+      // Re-attach carried heading(s) to top of new screen and update glossary page map
+      carryHeadings.forEach(function (h) {
+        curPg.body.appendChild(h);
+        if (h.hasAttribute('data-term-def') && h.tagName === 'H2') {
+          termDefPages[h.getAttribute('data-term-def')] = pages.length - 1;
+        }
+      });
       return curPg;
     }
 
     function mobOverflows() {
       return curPg.body.scrollHeight > maxBodyH + 1;
+    }
+
+    function mobRemaining() {
+      return Math.max(0, maxBodyH - getUsedContentHeight(curPg.body));
+    }
+
+    // Tag-safe sentence splitter so long prose paragraphs fill remaining mobile screen cleanly without breaking open inline tags
+    function splitHtmlIntoSentences(html) {
+      const segs = [];
+      let buf = '';
+      let inTag = false;
+      let tagBuf = '';
+      let tagDepth = 0;
+      for (let i = 0; i < html.length; i++) {
+        const ch = html[i];
+        buf += ch;
+        if (ch === '<') { inTag = true; tagBuf = '<'; continue; }
+        if (inTag) {
+          tagBuf += ch;
+          if (ch === '>') {
+            inTag = false;
+            if (/^<\//.test(tagBuf)) tagDepth = Math.max(0, tagDepth - 1);
+            else if (!/\/>$/.test(tagBuf) && !/^<(?:br|hr|img|wbr)\b/i.test(tagBuf)) tagDepth++;
+            tagBuf = '';
+          }
+          continue;
+        }
+        if (tagDepth === 0 && (ch === '.' || ch === '?' || ch === '!') && i + 1 < html.length && html[i + 1] === ' ') {
+          // Avoid splitting right after single digit / abbreviation like "1."
+          const tail = buf.slice(-4);
+          if (!/\b\d\.$/.test(tail)) {
+            segs.push(buf);
+            buf = '';
+            i++; // consume single separating space (restored on join)
+          }
+        }
+      }
+      if (buf) segs.push(buf);
+      return segs;
+    }
+
+    function placeMobParagraph(pEl, isLock) {
+      const wrapFn = function (el) {
+        if (!isLock) return el;
+        const lb = document.createElement('div');
+        lb.className = 'lock-block';
+        lb.setAttribute('data-locked', 'true');
+        lb.appendChild(el);
+        return lb;
+      };
+
+      const whole = wrapFn(pEl);
+      curPg.body.appendChild(whole);
+      if (!mobOverflows()) return;
+      curPg.body.removeChild(whole);
+
+      // Split long regular prose paragraphs at sentence boundary if >= 105px remains on current screen
+      const canSplit = !isLock &&
+        pEl.tagName === 'P' &&
+        !pEl.classList.contains('note') &&
+        !pEl.classList.contains('result-line') &&
+        !pEl.classList.contains('lead-subhead');
+
+      if (canSplit && mobRemaining() >= 105) {
+        const sents = splitHtmlIntoSentences(pEl.innerHTML);
+        if (sents.length >= 2) {
+          const flowId = pEl.getAttribute('data-flow-id') || '';
+          let sIdx = 0;
+          let flowAssigned = false;
+          while (sIdx < sents.length) {
+            const subP = document.createElement('p');
+            if (pEl.className) subP.className = pEl.className;
+            curPg.body.appendChild(subP);
+
+            let taken = 0;
+            let acc = '';
+            while (sIdx < sents.length) {
+              const cand = acc ? (acc + ' ' + sents[sIdx]) : sents[sIdx];
+              subP.innerHTML = cand;
+              if (mobOverflows()) {
+                subP.innerHTML = acc;
+                break;
+              }
+              acc = cand;
+              taken++;
+              sIdx++;
+            }
+
+            if (taken === 0) {
+              curPg.body.removeChild(subP);
+              if (!hasNonHeadingContent(curPg.body)) {
+                subP.innerHTML = sents[sIdx];
+                if (flowId && !flowAssigned) { subP.setAttribute('data-flow-id', flowId); flowAssigned = true; }
+                curPg.body.appendChild(subP);
+                sIdx++;
+              } else {
+                openMobPage(curCh, false);
+              }
+            } else {
+              if (flowId && !flowAssigned) { subP.setAttribute('data-flow-id', flowId); flowAssigned = true; }
+              if (sIdx < sents.length) openMobPage(curCh, false);
+            }
+          }
+          return;
+        }
+      }
+
+      if (hasNonHeadingContent(curPg.body)) openMobPage(curCh, false);
+      curPg.body.appendChild(whole);
     }
 
     function markWideTable(tblWrap) {
@@ -7601,7 +7822,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
 
       if (!tbl || !thead || !tbody) {
         const w = wrapFn(tblWrap);
-        if (curPg.body.children.length > 0) openMobPage(curCh, false);
+        if (hasNonHeadingContent(curPg.body)) openMobPage(curCh, false);
         curPg.body.appendChild(w);
         return;
       }
@@ -7611,9 +7832,9 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
       if (!mobOverflows()) return;
       curPg.body.removeChild(whole);
 
-      // If table fits on a fresh screen, move whole table only if current screen is already >= 45% full
-      const curFill = curPg.body.scrollHeight / Math.max(1, maxBodyH);
-      if (curPg.body.children.length > 0 && curFill > 0.45) {
+      // Move whole table to fresh screen only if current screen already has >= 55% used (avoids half-empty screens!)
+      const curFill = getUsedContentHeight(curPg.body) / Math.max(1, maxBodyH);
+      if (hasNonHeadingContent(curPg.body) && curFill > 0.55) {
         openMobPage(curCh, false);
         curPg.body.appendChild(whole);
         if (!mobOverflows()) return;
@@ -7661,12 +7882,13 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
           placed++;
           rIdx++;
         }
-        if (placed === 0 && curPg.body.children.length > 1) {
-          curPg.body.removeChild(holder);
-          openMobPage(curCh, false);
-          continue;
-        }
         if (placed === 0) {
+          curPg.body.removeChild(holder);
+          if (hasNonHeadingContent(curPg.body)) {
+            openMobPage(curCh, false);
+            continue;
+          }
+          curPg.body.appendChild(holder);
           cb.appendChild(rows[rIdx].cloneNode(true));
           rIdx++;
         }
@@ -7735,7 +7957,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         }
         if (placed === 0) {
           curPg.body.removeChild(holder);
-          if (!firstChunk && curPg.body.children.length === 0) {
+          if (!hasNonHeadingContent(curPg.body)) {
             sub.appendChild(items[idx].cloneNode(true));
             curPg.body.appendChild(holder);
             idx++;
@@ -7756,30 +7978,31 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         lastHead = node.textContent.trim();
       }
 
-      // Orphan heading protection
-      if ((node.tagName === 'H2' || node.tagName === 'H3' || node.classList.contains('lead-subhead')) && nextNode) {
+      // Keep-with-next heading protection using TRUE remaining height (never 0 on half-empty screens!)
+      if (isMobHeadingEl(node) && nextNode) {
         curPg.body.appendChild(node);
-        const rem = maxBodyH - curPg.body.scrollHeight;
-        if ((mobOverflows() || rem < 86) && curPg.body.children.length > 1) {
+        const rem = mobRemaining();
+        // Need enough space for heading + at least ~88px of following content (or openMobPage will auto-carry!)
+        if ((mobOverflows() || rem < 88) && curPg.body.children.length > 1) {
           curPg.body.removeChild(node);
           openMobPage(curCh, false);
           curPg.body.appendChild(node);
         }
         if (node.hasAttribute('data-term-def') && node.tagName === 'H2') {
-          const dk = node.getAttribute('data-term-def');
-          if (termDefPages[dk] === undefined) termDefPages[dk] = pages.length - 1;
+          termDefPages[node.getAttribute('data-term-def')] = pages.length - 1;
         }
         return;
       }
 
-      // LOCK block: keep intact if fits; if longer than remaining or screen, continue smoothly onto next screen!
+      // LOCK block: keep intact if fits; if longer than remaining space, unpack to fill remaining room naturally!
       if (node.classList.contains('lock-block') && !isLock) {
         curPg.body.appendChild(node);
         if (!mobOverflows()) return;
         curPg.body.removeChild(node);
 
-        // If current screen is already mostly full (>55%), try fresh screen first
-        if (curPg.body.children.length > 0 && (curPg.body.scrollHeight / Math.max(1, maxBodyH)) > 0.55) {
+        // Only push whole LOCK block to a fresh screen if >= 65% of current screen is already used
+        const curFill = getUsedContentHeight(curPg.body) / Math.max(1, maxBodyH);
+        if (curPg.body.children.length > 0 && curFill > 0.65) {
           openMobPage(curCh, false);
           curPg.body.appendChild(node);
           if (!mobOverflows()) return;
@@ -7807,6 +8030,11 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         return;
       }
 
+      if (node.tagName === 'P') {
+        placeMobParagraph(node, isLock);
+        return;
+      }
+
       let toPlace = node;
       if (isLock) {
         const lb = document.createElement('div');
@@ -7815,15 +8043,15 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         lb.appendChild(node);
         toPlace = lb;
       }
+      const hadPriorContent = hasNonHeadingContent(curPg.body);
       curPg.body.appendChild(toPlace);
-      if (mobOverflows() && curPg.body.children.length > 1) {
+      if (mobOverflows() && hadPriorContent) {
         curPg.body.removeChild(toPlace);
         openMobPage(curCh, false);
         curPg.body.appendChild(toPlace);
       }
       if (node.hasAttribute('data-term-def') && node.tagName === 'H2') {
-        const dk = node.getAttribute('data-term-def');
-        if (termDefPages[dk] === undefined) termDefPages[dk] = pages.length - 1;
+        termDefPages[node.getAttribute('data-term-def')] = pages.length - 1;
       }
     }
 

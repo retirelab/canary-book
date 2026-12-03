@@ -1,5 +1,5 @@
 // 카나리 책 오프라인 캐시. 내용을 바꾸면 VERSION을 올린다.
-const VERSION = 'canary-book-202612031746';
+const VERSION = 'canary-book-202612031817';
 const FONTS = 'canary-book-fonts';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'vendor/page-flip.browser.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
