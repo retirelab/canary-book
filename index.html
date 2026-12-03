@@ -1948,6 +1948,31 @@
     line-height: 1.46;
     color: #5C544B;
   }
+  .mob-body figure.fig-box img {
+    max-height: calc(100vh - 150px);
+    max-height: calc(100dvh - 150px);
+    width: auto;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    .mob-head {
+      padding: 5px max(var(--m-px), env(safe-area-inset-right, 0px)) 4px max(var(--m-px), env(safe-area-inset-left, 0px));
+    }
+    .mob-body {
+      padding: 10px max(var(--m-px), env(safe-area-inset-right, 0px)) 8px max(var(--m-px), env(safe-area-inset-left, 0px));
+    }
+    .mob-foot {
+      padding: 4px max(var(--m-px), env(safe-area-inset-right, 0px)) calc(5px + env(safe-area-inset-bottom, 0px)) max(var(--m-px), env(safe-area-inset-left, 0px));
+    }
+    .mob-page.mob-cover .cover-app-icon { width: 52px; height: 52px; border-radius: 13px; margin-bottom: 6px; }
+    .mob-page.mob-cover .cover-title { font-size: 22px; }
+    .mob-page.mob-cover .cover-sub { font-size: 13.5px; }
+    .mob-body figure.fig-box img {
+      max-height: calc(100vh - 122px);
+      max-height: calc(100dvh - 122px);
+    }
+  }
 
   /* Mobile Tables: Horizontal Scroll + Sticky First Column (Never Shrinks/Truncates Numbers!) */
   .table-swipe-hint { display: none; }
@@ -2083,8 +2108,9 @@
   }
   .lb-body img {
     margin: auto;
-    max-width: none;
-    width: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
     height: auto;
     background: #FFFFFF;
     border-radius: 6px;
@@ -2200,6 +2226,7 @@
       <button type="button" id="btn-view-single" data-view="single">한 쪽씩</button>
       <button type="button" id="btn-view-spread" data-view="spread">두 쪽 펼침</button>
     </div>
+    <button type="button" id="btn-reading-mode" title="휴대폰·세로 전용 읽기 모드로 전환">읽기 모드</button>
     <select id="print-size" aria-label="판형 선택">
       <option value="shinguk">판형: 신국판 152×225mm</option>
       <option value="crown">판형: 크라운판 176×248mm</option>
@@ -2280,6 +2307,7 @@
         </select>
       </div>
       <div class="mob-row">
+        <button type="button" class="mob-btn" id="mob-btn-print-view" style="flex:1;">판형 보기</button>
         <button type="button" class="mob-btn" id="mob-btn-diag" style="flex:1;">사양·쪽 정보</button>
         <button type="button" class="mob-btn on" id="mob-btn-print" style="flex:1;">PDF 저장 / 인쇄</button>
       </div>
@@ -6406,6 +6434,22 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   function isFinePointerDevice() {
     return Boolean(window.matchMedia && window.matchMedia('(pointer: fine)').matches);
   }
+  function isCoarsePointerDevice() {
+    return Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  }
+  function isPhoneDevice() {
+    const shortSide = Math.min(window.innerWidth, window.innerHeight);
+    // Touch phone: pointer: coarse AND short side < 600px (stays true in both portrait AND landscape!)
+    return isCoarsePointerDevice() && shortSide < 600;
+  }
+  function shouldUseMobileMode() {
+    if (state.userModeChoice === 'mobile') return true;
+    if (state.userModeChoice === 'print') return false;
+    // Phone stays in dedicated reading mode even when rotated to landscape!
+    if (isPhoneDevice()) return true;
+    // Narrow non-touch desktop browser window (< 600px wide) uses reading mode automatically
+    return window.innerWidth < 600;
+  }
 
   function detectIdealBookMode() {
     const w = window.innerWidth;
@@ -6444,9 +6488,13 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   if (!MOB_STYLE_DEFAULTS[initMobStyle]) initMobStyle = 'mob-style-1';
   const initMobFont = Math.max(14, Math.min(22, parseInt(loadPref('mobFontSize', String(MOB_STYLE_DEFAULTS[initMobStyle])), 10) || 17));
 
+  const savedReaderMode = loadPref('readerMode', '');
+  const initUserModeChoice = (savedReaderMode === 'mobile' || savedReaderMode === 'print') ? savedReaderMode : '';
+
   const state = {
     format: loadPref('format', 'shinguk'),
     chapterStart: loadPref('chapterStart', 'any'), // 'any' | 'odd'
+    userModeChoice: initUserModeChoice, // '' (auto) | 'mobile' | 'print' (ONLY set by explicit user click!)
     viewMode: loadPref('viewMode', detectIdealBookMode()), // 'scroll' | 'single' | 'spread'
     viewPinned: loadPref('viewPinned', '0') === '1',
     turnEffect: initialFx, // 'none' | 'slide' | 'fold3d' | 'curl'
@@ -6460,8 +6508,8 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     stFlip: null,
     stAvailable: false,
     animating: false,
-    // Mobile Dedicated Reflow Mode (< 600px)
-    isMobileMode: window.innerWidth < 600,
+    // Mobile Dedicated Reflow Mode (Phone device portrait+landscape, or narrow window)
+    isMobileMode: false,
     mobStyle: initMobStyle,
     mobFontSize: initMobFont,
     mobBarsHidden: false,
@@ -6473,8 +6521,12 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     mobStFlip: null,
     mobAnimating: false,
     mobLastWidth: 0,
+    mobLastHeight: 0,
+    lbOpenAnchor: null,
+    lbPendingResize: false,
     termReturn: null     // { pageIdx, scrollY, termToken, termKey, originUid, wasMobile }
   };
+  state.isMobileMode = shouldUseMobileMode();
   if (!FORMAT_CONFIG[state.format]) state.format = 'shinguk';
 
   // DOM References
@@ -6666,7 +6718,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
       }
       const pNum = pages.length + 1;
       curPageObj = createPhysicalPage(pNum, ch.runningTitle, {
-        chapterId: isFirstOfChapter ? ch.id : '',
+        chapterId: ch.id,
         isRefs: Boolean(ch.isRefs)
       });
       measureHost.appendChild(curPageObj.el);
@@ -6712,6 +6764,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
       }
 
       // Table is genuinely taller than a single page -> split rows & repeat <thead>!
+      const flowId = tableWrap.getAttribute('data-flow-id') || '';
       const rows = Array.from(tbody.children);
       const startPageNum = pages.length;
       let chunkIndex = 0;
@@ -6721,6 +6774,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         if (chunkIndex > 0) openNewPage(curChapter, false);
         const chunkWrap = document.createElement('div');
         chunkWrap.className = wrapClassList || 'table-wrap';
+        if (flowId) chunkWrap.setAttribute('data-flow-id', flowId);
         if (chunkIndex === 0) {
           const origLegend = tableWrap.querySelector('.corr-legend');
           if (origLegend) chunkWrap.appendChild(origLegend.cloneNode(true));
@@ -6796,6 +6850,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         return;
       }
 
+      const flowId = listEl.getAttribute('data-flow-id') || '';
       const tag = listEl.tagName.toLowerCase();
       let startNum = tag === 'ol' ? (parseInt(listEl.getAttribute('start') || '1', 10) || 1) : 1;
       let idx = 0;
@@ -6807,6 +6862,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         if (listEl.hasAttribute('data-term-def')) {
           subList.setAttribute('data-term-def', listEl.getAttribute('data-term-def'));
         }
+        if (flowId) subList.setAttribute('data-flow-id', flowId);
         if (tag === 'ol' && startNum !== 1) subList.setAttribute('start', String(startNum));
         const holder = wrapNode(subList);
         curPageObj.body.appendChild(holder);
@@ -6907,7 +6963,11 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
 
         // Taller than 1 full page -> place its inner children preserving lock-block styling
         const innerKids = Array.from(node.children);
+        const parentFid = node.getAttribute('data-flow-id') || '';
         for (let k = 0; k < innerKids.length; k++) {
+          if (parentFid && !innerKids[k].hasAttribute('data-flow-id')) {
+            innerKids[k].setAttribute('data-flow-id', parentFid + '-k' + k);
+          }
           placeFlowNode(innerKids[k], innerKids[k + 1] || null, true);
         }
         return;
@@ -7007,6 +7067,9 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
       annotateTermRefsInElement(temp);
 
       const flowNodes = Array.from(temp.children);
+      for (let f = 0; f < flowNodes.length; f++) {
+        flowNodes[f].setAttribute('data-flow-id', 'ch' + s + '-b' + f);
+      }
       for (let f = 0; f < flowNodes.length; f++) {
         placeFlowNode(flowNodes[f], flowNodes[f + 1] || null, false);
       }
@@ -7660,11 +7723,12 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     mobFontVal.textContent = state.mobFontSize + 'px';
   }
 
-  function paginateMobileReflow(anchorFlowId) {
+  function paginateMobileReflow(anchor) {
     applyMobThemeVars();
     const vw = window.innerWidth || 384;
     const vh = window.innerHeight || 760;
     state.mobLastWidth = vw;
+    state.mobLastHeight = vh;
 
     const host = document.createElement('div');
     host.className = 'page-measure-host mobile-reader ' + state.mobStyle;
@@ -7726,7 +7790,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
       if (curPg && curPg.el.parentNode === host) host.removeChild(curPg.el);
       const num = pages.length + 1;
       curPg = createMobPage(num, ch.runningTitle, {
-        chapterId: carriedChapterId,
+        chapterId: carriedChapterId || ch.id,
         shortNav: ch.shortNav,
         isRefs: Boolean(ch.isRefs)
       });
@@ -7813,7 +7877,6 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         if (sents.length >= 2) {
           const flowId = pEl.getAttribute('data-flow-id') || '';
           let sIdx = 0;
-          let flowAssigned = false;
           while (sIdx < sents.length) {
             const subP = document.createElement('p');
             if (pEl.className) subP.className = pEl.className;
@@ -7837,14 +7900,14 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
               curPg.body.removeChild(subP);
               if (!hasNonHeadingContent(curPg.body)) {
                 subP.innerHTML = sents[sIdx];
-                if (flowId && !flowAssigned) { subP.setAttribute('data-flow-id', flowId); flowAssigned = true; }
+                if (flowId) subP.setAttribute('data-flow-id', flowId);
                 curPg.body.appendChild(subP);
                 sIdx++;
               } else {
                 openMobPage(curCh, false);
               }
             } else {
-              if (flowId && !flowAssigned) { subP.setAttribute('data-flow-id', flowId); flowAssigned = true; }
+              if (flowId) subP.setAttribute('data-flow-id', flowId);
               if (sIdx < sents.length) openMobPage(curCh, false);
             }
           }
@@ -7927,7 +7990,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         const cw = document.createElement('div');
         cw.className = tblWrap.className || 'table-wrap';
         if (needsSwipeHint) cw.classList.add('has-hscroll');
-        if (flowId && chunkIdx === 0) cw.setAttribute('data-flow-id', flowId);
+        if (flowId) cw.setAttribute('data-flow-id', flowId);
         if (chunkIdx === 0) {
           const lg = tblWrap.querySelector('.corr-legend');
           if (lg) cw.appendChild(lg.cloneNode(true));
@@ -8001,7 +8064,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
 
       const items = Array.from(listEl.children);
       if (items.length <= 1) {
-        if (curPg.body.children.length > 0) openMobPage(curCh, false);
+        if (hasNonHeadingContent(curPg.body)) openMobPage(curCh, false);
         curPg.body.appendChild(whole);
         return;
       }
@@ -8009,13 +8072,12 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
       const tag = listEl.tagName.toLowerCase();
       let startN = tag === 'ol' ? (parseInt(listEl.getAttribute('start') || '1', 10) || 1) : 1;
       let idx = 0;
-      let firstChunk = true;
 
       while (idx < items.length) {
         const sub = document.createElement(tag);
         if (listEl.className) sub.className = listEl.className;
         if (listEl.hasAttribute('data-term-def')) sub.setAttribute('data-term-def', listEl.getAttribute('data-term-def'));
-        if (flowId && firstChunk) sub.setAttribute('data-flow-id', flowId);
+        if (flowId) sub.setAttribute('data-flow-id', flowId);
         if (tag === 'ol' && startN !== 1) sub.setAttribute('start', String(startN));
         const holder = wrapFn(sub);
         curPg.body.appendChild(holder);
@@ -8045,7 +8107,6 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         } else if (idx < items.length) {
           openMobPage(curCh, false);
         }
-        firstChunk = false;
       }
     }
 
@@ -8089,8 +8150,8 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         const kids = Array.from(node.children);
         const parentFid = node.getAttribute('data-flow-id') || '';
         for (let k = 0; k < kids.length; k++) {
-          if (k === 0 && parentFid && !kids[k].hasAttribute('data-flow-id')) {
-            kids[k].setAttribute('data-flow-id', parentFid);
+          if (parentFid && !kids[k].hasAttribute('data-flow-id')) {
+            kids[k].setAttribute('data-flow-id', parentFid + '-k' + k);
           }
           placeMobNode(kids[k], kids[k + 1] || null, true);
         }
@@ -8229,16 +8290,8 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     state.mobTermDefPages = termDefPages;
     state.mobSplitTables = splitTables;
 
-    // Anchor back to exact paragraph after font-size / theme reflow!
-    if (anchorFlowId) {
-      for (let i = 0; i < pages.length; i++) {
-        if (pages[i].querySelector('[data-flow-id="' + anchorFlowId + '"]')) {
-          state.mobPageIdx = i;
-          break;
-        }
-      }
-    }
-    if (state.mobPageIdx >= pages.length) state.mobPageIdx = Math.max(0, pages.length - 1);
+    // Anchor back to exact paragraph after font-size / theme / rotation reflow!
+    state.mobPageIdx = findPageIdxByAnchor(pages, anchor, state.mobPageIdx);
 
     window.__canaryMobileStats = {
       style: state.mobStyle,
@@ -8249,11 +8302,49 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     };
   }
 
-  function getCurrentMobAnchor() {
-    const pg = state.mobPages[state.mobPageIdx];
+  function getAnchorFromPage(pg) {
     if (!pg) return null;
     const el = pg.querySelector('[data-flow-id]');
-    return el ? el.getAttribute('data-flow-id') : null;
+    return {
+      flowId: el ? el.getAttribute('data-flow-id') : '',
+      chapterId: pg.getAttribute('data-chapter-id') || ''
+    };
+  }
+
+  function getCurrentMobAnchor() {
+    return getAnchorFromPage(state.mobPages[state.mobPageIdx]);
+  }
+
+  function getCurrentPrintAnchor() {
+    return getAnchorFromPage(state.masterPages[state.pageIdx]);
+  }
+
+  function findPageIdxByAnchor(pageList, anchor, fallbackIdx) {
+    const safeFallback = Math.max(0, Math.min(pageList.length - 1, fallbackIdx || 0));
+    if (!anchor || !pageList || pageList.length === 0) return safeFallback;
+    const fid = typeof anchor === 'string' ? anchor : (anchor.flowId || '');
+    const cid = typeof anchor === 'string' ? '' : (anchor.chapterId || '');
+    if (fid) {
+      for (let i = 0; i < pageList.length; i++) {
+        if (pageList[i].querySelector('[data-flow-id="' + fid + '"]')) return i;
+      }
+      // Cross-mode fallback when a LOCK block is whole in one mode (chX-bY) and unpacked in the other (chX-bY-kN)
+      const baseFid = fid.replace(/-k\d+$/, '');
+      for (let i = 0; i < pageList.length; i++) {
+        if (
+          pageList[i].querySelector('[data-flow-id="' + baseFid + '"]') ||
+          pageList[i].querySelector('[data-flow-id^="' + baseFid + '-k"]')
+        ) {
+          return i;
+        }
+      }
+    }
+    if (cid) {
+      for (let i = 0; i < pageList.length; i++) {
+        if (pageList[i].getAttribute('data-chapter-id') === cid) return i;
+      }
+    }
+    return safeFallback;
   }
 
   function destroyMobStFlip() {
@@ -8520,8 +8611,8 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     mobNavigateTo(state.mobPageIdx - 1);
   }
 
-  function rebuildMobileReflow(msg) {
-    const anchor = getCurrentMobAnchor();
+  function rebuildMobileReflow(msg, explicitAnchor) {
+    const anchor = explicitAnchor || getCurrentMobAnchor();
     overlayMsg.textContent = msg || '화면 크기에 맞춰 다시 쪽을 나누는 중입니다…';
     overlay.classList.remove('hidden');
     requestAnimationFrame(function () {
@@ -8530,7 +8621,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         clearTermHighlights();
         termReturnPill.classList.remove('show');
         paginateMobileReflow(anchor);
-        renderMobileView();
+        renderActiveView();
         overlay.classList.add('hidden');
       }, 25);
     });
@@ -8539,7 +8630,15 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   /* ── Chart Lightbox (Tap Any Graph -> Pinch-Zoom Full Resolution!) ── */
   let lbZoom = 100;
   function applyLbZoom() {
-    lbImg.style.width = lbZoom + '%';
+    if (lbZoom <= 100) {
+      lbImg.style.width = '';
+      lbImg.style.maxWidth = '100%';
+      lbImg.style.maxHeight = '100%';
+    } else {
+      lbImg.style.width = lbZoom + '%';
+      lbImg.style.maxWidth = 'none';
+      lbImg.style.maxHeight = 'none';
+    }
     document.getElementById('lb-zoom-reset').textContent = lbZoom + '%';
   }
   function openChartLightbox(figEl) {
@@ -8547,6 +8646,16 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     if (!img) return;
     const cap = figEl.querySelector('figcaption');
     const fb = img.getAttribute('data-fallback-src') || '';
+    const figFlowEl = figEl.closest('[data-flow-id]');
+    const figPageEl = figEl.closest('.mob-page, .book-page');
+    const fallbackAnchor = state.isMobileMode ? getCurrentMobAnchor() : getCurrentPrintAnchor();
+    state.lbOpenAnchor = figFlowEl
+      ? {
+          flowId: figFlowEl.getAttribute('data-flow-id') || '',
+          chapterId: (figPageEl && figPageEl.getAttribute('data-chapter-id')) || (fallbackAnchor ? fallbackAnchor.chapterId : '')
+        }
+      : fallbackAnchor;
+    state.lbPendingResize = false;
     lbImg.removeAttribute('data-fb-tried');
     lbImg.onerror = function () {
       if (fb && !lbImg.dataset.fbTried) {
@@ -8563,9 +8672,23 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   }
   function closeChartLightbox(fromPopstate) {
     if (!chartLightbox.classList.contains('open')) return;
+    clearTimeout(resizeTimer);
     chartLightbox.classList.remove('open');
+    const savedAnchor = state.lbOpenAnchor;
+    const needsSync = state.lbPendingResize;
+    state.lbOpenAnchor = null;
+    state.lbPendingResize = false;
     if (!fromPopstate && history.state && history.state.canaryLightbox) {
       try { history.back(); } catch (_) {}
+    }
+    const curW = window.innerWidth || 0;
+    const curH = window.innerHeight || 0;
+    const dimsDrifted = state.isMobileMode && (
+      Math.abs(curW - state.mobLastWidth) > 16 ||
+      Math.abs(curH - state.mobLastHeight) > 60
+    );
+    if (needsSync || dimsDrifted || shouldUseMobileMode() !== state.isMobileMode) {
+      applyViewportSync(savedAnchor);
     }
   }
   document.getElementById('lb-close').addEventListener('click', function () { closeChartLightbox(false); });
@@ -8767,6 +8890,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     overlayMsg.textContent = message || '판형에 맞춰 실제 쪽을 나누는 중입니다…';
     overlay.classList.remove('hidden');
 
+    const prevAnchor = getCurrentPrintAnchor();
     let curChapterId = null;
     for (let i = state.chapterStartPages.length - 1; i >= 0; i--) {
       if (state.chapterStartPages[i].pageIdx <= state.pageIdx) {
@@ -8779,7 +8903,9 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     requestAnimationFrame(function () {
       setTimeout(function () {
         paginateAll();
-        if (curChapterId && state.pageIdx > 0) {
+        if (prevAnchor && (prevAnchor.flowId || prevAnchor.chapterId)) {
+          state.pageIdx = findPageIdxByAnchor(state.masterPages, prevAnchor, state.pageIdx);
+        } else if (curChapterId && state.pageIdx > 0) {
           const found = state.chapterStartPages.find(function (c) { return c.id === curChapterId; });
           if (found) state.pageIdx = found.pageIdx;
           else state.pageIdx = Math.round(prevPageRatio * (state.masterPages.length - 1));
@@ -8865,6 +8991,15 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
       renderActiveView();
       toolbar.classList.remove('menu-open');
     });
+  });
+
+  document.getElementById('btn-reading-mode').addEventListener('click', function () {
+    const anchor = getCurrentPrintAnchor();
+    state.userModeChoice = 'mobile';
+    savePref('readerMode', 'mobile');
+    state.isMobileMode = true;
+    toolbar.classList.remove('menu-open');
+    rebuildMobileReflow('읽기 모드로 전환하는 중입니다…', anchor);
   });
 
   printSizeSel.addEventListener('change', function () {
@@ -8970,6 +9105,22 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
 
   document.getElementById('mob-prev').addEventListener('click', mobFlipPrev);
   document.getElementById('mob-next').addEventListener('click', mobFlipNext);
+  document.getElementById('mob-btn-print-view').addEventListener('click', function () {
+    const anchor = getCurrentMobAnchor();
+    closeMobDrawer();
+    state.userModeChoice = 'print';
+    savePref('readerMode', 'print');
+    state.isMobileMode = false;
+    state.termReturn = null;
+    clearTermHighlights();
+    termReturnPill.classList.remove('show');
+    if (!state.printPaginated) paginateAll();
+    state.pageIdx = findPageIdxByAnchor(state.masterPages, anchor, state.pageIdx);
+    if (!state.viewPinned) {
+      state.viewMode = detectIdealBookMode();
+    }
+    renderActiveView();
+  });
   document.getElementById('mob-btn-diag').addEventListener('click', function () {
     closeMobDrawer();
     openDiagnostics();
@@ -9228,39 +9379,62 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     }, 120);
   }, { passive: true });
 
-  // Responsive Viewport / Orientation Adaptation (<600px Mobile Reflow ↔ Tablet/PC Print Layout!)
+  // Responsive Viewport / Orientation Adaptation (Device-based Phone Reading Mode + Position Preservation!)
   let resizeTimer = null;
+  function applyViewportSync(explicitAnchor) {
+    const prevMobile = state.isMobileMode;
+    const prevAnchor = explicitAnchor || (prevMobile ? getCurrentMobAnchor() : getCurrentPrintAnchor());
+    const nowMobile = shouldUseMobileMode();
+    const modeChanged = nowMobile !== prevMobile;
+    state.isMobileMode = nowMobile;
+
+    if (modeChanged) {
+      state.termReturn = null;
+      clearTermHighlights();
+      termReturnPill.classList.remove('show');
+    }
+
+    if (nowMobile) {
+      const vw = window.innerWidth || 384;
+      const vh = window.innerHeight || 760;
+      const dimsChanged =
+        state.mobPages.length === 0 ||
+        Math.abs(vw - state.mobLastWidth) > 16 ||
+        Math.abs(vh - state.mobLastHeight) > 60;
+      if (modeChanged || dimsChanged) {
+        rebuildMobileReflow('화면 크기에 맞춰 다시 쪽을 나누는 중입니다…', prevAnchor);
+      } else {
+        renderActiveView();
+      }
+      return;
+    }
+
+    if (modeChanged && !state.printPaginated) {
+      paginateAll();
+    }
+    if (modeChanged && prevAnchor) {
+      state.pageIdx = findPageIdxByAnchor(state.masterPages, prevAnchor, state.pageIdx);
+    }
+    if (state.viewMode !== 'scroll') {
+      const ideal = detectIdealBookMode();
+      if (!state.viewPinned) {
+        state.viewMode = ideal;
+      } else if (!isFinePointerDevice() && window.innerWidth >= 768 && window.innerWidth <= 1280) {
+        state.viewMode = ideal;
+      }
+    }
+    renderActiveView();
+  }
+
   function handleViewportChange() {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
-      const nowMobile = window.innerWidth < 600;
-      const modeChanged = nowMobile !== state.isMobileMode;
-      state.isMobileMode = nowMobile;
-      if (modeChanged) {
-        state.termReturn = null;
-        clearTermHighlights();
-        termReturnPill.classList.remove('show');
-      }
-
-      if (nowMobile) {
-        if (modeChanged || Math.abs(window.innerWidth - state.mobLastWidth) > 20) {
-          rebuildMobileReflow('화면 크기에 맞춰 다시 쪽을 나누는 중입니다…');
-        }
+      // While chart lightbox is open, rotate only the lightbox and defer underlying book reflow until closed!
+      if (chartLightbox.classList.contains('open')) {
+        state.lbPendingResize = true;
         return;
       }
-
-      if (modeChanged && !state.printPaginated) {
-        paginateAll();
-      }
-      if (state.viewMode !== 'scroll') {
-        const ideal = detectIdealBookMode();
-        if (!state.viewPinned) {
-          state.viewMode = ideal;
-        } else if (!isFinePointerDevice() && window.innerWidth >= 768 && window.innerWidth <= 1280) {
-          state.viewMode = ideal;
-        }
-      }
-      renderActiveView();
+      applyViewportSync(null);
     }, 180);
   }
   window.addEventListener('resize', handleViewportChange);
@@ -9269,7 +9443,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   /* ── Boot Sequence: Wait for Web Fonts + Images -> Paginate -> Mount Reader ── */
   function boot() {
     applyFormatClasses();
-    state.isMobileMode = window.innerWidth < 600;
+    state.isMobileMode = shouldUseMobileMode();
     const fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
     Promise.all([fontsReady, preloadAllBookImages()]).then(function () {
       state.stAvailable = Boolean(window.St && window.St.PageFlip);
