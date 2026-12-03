@@ -474,6 +474,7 @@
     position: relative;
     touch-action: pan-y;
     min-height: 0;
+    perspective: 2200px;
   }
 
   /* Edge click zones (disabled when StPageFlip native drag is active) */
@@ -510,7 +511,7 @@
   .edge-zone.disabled { pointer-events: none; opacity: 0 !important; }
   .reader-viewport.curl-native .edge-zone { display: none; }
 
-  /* Custom Book Container (when Curl OFF or offline fallback) */
+  /* Custom Book Container (Effects 1 None, 2 Slide, 3 3D Fold, and Offline Curl Fallback) */
   .reader-book {
     position: relative;
     width: calc(var(--rd-pg-w) * 2);
@@ -518,7 +519,58 @@
     display: flex;
     align-items: stretch;
     justify-content: center;
+    transform-style: preserve-3d;
   }
+  .reader-book.slide-clip {
+    overflow: hidden;
+  }
+  .rd-spread-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    will-change: transform;
+  }
+  .rd-slide-anim { transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+  .rd-enter-next { transform: translate3d(100%, 0, 0); }
+  .rd-enter-prev { transform: translate3d(-100%, 0, 0); }
+  .rd-leave-next { transform: translate3d(-100%, 0, 0); }
+  .rd-leave-prev { transform: translate3d(100%, 0, 0); }
+
+  .rd-3d-leaf {
+    position: absolute;
+    top: 0;
+    width: var(--rd-pg-w);
+    height: var(--rd-pg-h);
+    transform-style: preserve-3d;
+    z-index: 50;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .rd-3d-leaf.from-right { left: var(--rd-pg-w); transform-origin: left center; }
+  .rd-3d-leaf.from-left  { left: 0; transform-origin: right center; }
+  .rd-3d-leaf.single-leaf { left: 0; transform-origin: left center; }
+  .rd-3d-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+    background: var(--paper);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+  }
+  .rd-3d-face.back { transform: rotateY(180deg); }
+  .rd-3d-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 25;
+    opacity: 0;
+    transition: opacity 0.26s linear;
+  }
+  .rd-3d-face.front .rd-3d-shade { background: linear-gradient(90deg, rgba(0,0,0,0.02), rgba(0,0,0,0.22)); }
+  .rd-3d-face.back  .rd-3d-shade { background: linear-gradient(270deg, rgba(0,0,0,0.02), rgba(0,0,0,0.22)); }
   .reader-book.single-mode {
     width: var(--rd-pg-w);
   }
@@ -1423,6 +1475,8 @@
     transition: opacity 0.2s ease, transform 0.2s ease;
     max-width: calc(100vw - 24px);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .term-return-pill.show {
     opacity: 1;
@@ -1449,8 +1503,536 @@
     animation: returnPulse 0.85s ease-out;
   }
 
+  /* ── Mobile Dedicated Reflow Reading Mode (< 600px, Zero scale() blur!) ── */
+  body.view-mobile {
+    background: #FAF7F2;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body.view-mobile .toolbar,
+  body.view-mobile .stage,
+  body.view-mobile .reader-shell {
+    display: none !important;
+  }
+  .mobile-reader {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 350;
+    flex-direction: column;
+    overflow: hidden;
+    overscroll-behavior: none;
+    --m-bg: #FAF7F2;
+    --m-surface: #F2EDE3;
+    --m-card: #FFFFFF;
+    --m-ink: #23201C;
+    --m-sub: #6B6257;
+    --m-accent: #1F4B3C;
+    --m-accent-ink: #FAF6EE;
+    --m-gold: #CA8A04;
+    --m-gold-bar: #EAB308;
+    --m-sum-bg: #FEF9E7;
+    --m-res-bg: #EBF2EE;
+    --m-rule: #D9D2C5;
+    --m-neg: #9E3B2E;
+    --m-pos: #1F4B3C;
+    --m-font: var(--font-serif-body);
+    --m-title-font: var(--font-serif-title);
+    --m-size: 17px;
+    --m-lh: 1.74;
+    --m-px: 20px;
+    --m-tbl-size: 13.5px;
+    --m-corr-size: 12.5px;
+    --m-sticky-bg: #F3EFE6;
+    --m-even-bg: #F9F6F0;
+    background: var(--m-bg);
+    color: var(--m-ink);
+  }
+  body.view-mobile .mobile-reader {
+    display: flex;
+  }
+  /* Mobile Theme Presets (Default: Style 1 — 명조 17px · 넉넉한 여백) */
+  .mobile-reader.mob-style-1 {
+    --m-bg: #FAF7F2; --m-ink: #23201C; --m-font: var(--font-serif-body);
+    --m-title-font: var(--font-serif-title); --m-lh: 1.74; --m-px: 20px;
+  }
+  .mobile-reader.mob-style-2 {
+    --m-bg: #FCFBF8; --m-ink: #1E1C19; --m-font: var(--font-sans);
+    --m-title-font: var(--font-sans); --m-lh: 1.62; --m-px: 14px; --m-tbl-size: 13px;
+  }
+  .mobile-reader.mob-style-3 {
+    --m-bg: #F8F4EC; --m-ink: #26221D; --m-surface: #EFEAE0; --m-font: var(--font-serif-body);
+    --m-title-font: var(--font-serif-title); --m-lh: 1.82; --m-px: 20px; --m-tbl-size: 14px;
+  }
+  .mobile-reader.mob-style-4 {
+    --m-bg: #141917; --m-surface: #1D2522; --m-card: #1A211E; --m-ink: #E6E2D8;
+    --m-sub: #A5B0A9; --m-accent: #2C6B56; --m-gold: #FACC15; --m-sum-bg: #232A22;
+    --m-res-bg: #1A2D26; --m-rule: #2F3A35; --m-neg: #F87171; --m-pos: #6EE7B7;
+    --m-font: var(--font-sans); --m-title-font: var(--font-sans); --m-lh: 1.72;
+    --m-px: 18px; --m-sticky-bg: #1C2622; --m-even-bg: #18201D;
+  }
+
+  /* Auto-hiding Floating Mobile Top & Bottom Toolbars */
+  .mob-top, .mob-bot {
+    position: absolute;
+    left: 0; right: 0;
+    z-index: 45;
+    background: rgba(19, 46, 36, 0.95);
+    color: #FAF6EE;
+    transition: transform 0.22s ease, opacity 0.22s ease;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+  }
+  .mob-top {
+    top: 0;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .mob-bot {
+    bottom: 0;
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.28);
+  }
+  .mobile-reader.bars-hidden .mob-top {
+    transform: translateY(-108%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .mobile-reader.bars-hidden .mob-bot {
+    transform: translateY(108%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .mob-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .mob-btn, .mob-sel {
+    background: rgba(255, 255, 255, 0.12);
+    color: #FAF6EE;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 12.5px;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    min-height: 36px;
+    cursor: pointer;
+  }
+  .mob-sel option { background: var(--forest-dark); color: #FAF6EE; }
+  .mob-btn.on {
+    background: var(--canary-bright);
+    border-color: #FDE047;
+    color: var(--forest-dark);
+    font-weight: 700;
+  }
+  .mob-drawer {
+    display: none;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    flex-direction: column;
+    gap: 6px;
+  }
+  .mob-drawer.open { display: flex; }
+
+  .mob-stage {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    perspective: 1800px;
+    touch-action: pan-y;
+    width: 100%;
+    height: 100%;
+  }
+  .mob-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    will-change: transform;
+  }
+  #mob-st-host {
+    position: absolute;
+    inset: 0;
+    display: none;
+    z-index: 20;
+  }
+  #mob-st-host.active { display: block; }
+  .mob-3d-leaf {
+    position: absolute;
+    inset: 0;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    z-index: 25;
+    pointer-events: none;
+    box-shadow: 8px 0 28px rgba(0, 0, 0, 0.34);
+  }
+  .mob-tap-toast {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(19, 46, 36, 0.9);
+    color: #FDE047;
+    padding: 8px 15px;
+    border-radius: 99px;
+    font-size: 12.5px;
+    font-weight: 600;
+    pointer-events: none;
+    z-index: 90;
+    opacity: 0;
+    transition: opacity 0.25s;
+    white-space: nowrap;
+  }
+  .mob-tap-toast.show { opacity: 1; }
+
+  /* Individual Native Reflow Mobile Page (1 Screen = 1 Page!) */
+  .mob-page {
+    width: 100%;
+    height: 100%;
+    background: var(--m-bg);
+    color: var(--m-ink);
+    font-family: var(--m-font);
+    font-size: var(--m-size);
+    line-height: var(--m-lh);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    text-rendering: optimizeLegibility;
+  }
+  .mob-page.mob-cover {
+    padding: calc(18px + env(safe-area-inset-top, 0px)) 16px calc(18px + env(safe-area-inset-bottom, 0px));
+    background:
+      radial-gradient(circle at 50% 24%, rgba(250, 204, 21, 0.12), transparent 52%),
+      linear-gradient(165deg, #214B3C 0%, #132E24 100%);
+    color: #FAF6EE;
+  }
+  .mob-page.mob-cover .cover-title { font-size: 28px; }
+  .mob-page.mob-cover .cover-sub { font-size: 15px; max-width: 92%; }
+  .mob-page.mob-cover .cover-app-icon { width: 78px; height: 78px; border-radius: 18px; }
+
+  .mob-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) var(--m-px) 6px;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    color: var(--m-sub);
+    border-bottom: 1px solid var(--m-rule);
+    flex-shrink: 0;
+    gap: 8px;
+  }
+  .mob-head span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mob-body {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    padding: 14px var(--m-px) 12px;
+  }
+  .mob-foot {
+    padding: 6px var(--m-px) calc(8px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--m-rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--m-sub);
+    flex-shrink: 0;
+  }
+
+  /* Reflowed Mobile Typography Inside .mob-body */
+  .mob-body .bridge-box {
+    background: var(--m-surface);
+    border-color: var(--m-rule);
+    border-left: 3.5px solid var(--m-gold);
+    padding: 11px 13px;
+    margin: 0 0 14px;
+    font-size: 0.92em;
+    line-height: 1.66;
+    color: var(--m-ink);
+  }
+  .mob-body .bridge-label { font-size: 11.5px; color: var(--m-gold); }
+  .mob-body .ch-header {
+    text-align: left;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 1.5px solid var(--m-accent);
+  }
+  .mob-body .ch-mark-row { margin-bottom: 4px; gap: 6px; }
+  .mob-body .ch-mark-row img { width: 18px; height: 18px; border-radius: 4px; }
+  .mob-body .ch-part { font-size: 12px; color: var(--m-gold); }
+  .mob-body .ch-title { font-family: var(--m-title-font); font-size: 1.42em; color: var(--m-ink); line-height: 1.3; margin: 2px 0; }
+  .mob-body .ch-kicker { font-size: 12px; color: var(--m-sub); }
+  .mob-body .summary-box {
+    background: var(--m-sum-bg);
+    border-top: 2px solid var(--m-gold-bar);
+    border-bottom: 1px solid var(--m-rule);
+    padding: 11px 13px;
+    margin: 0 0 14px;
+    font-size: 0.94em;
+    line-height: 1.66;
+    border-radius: 4px;
+  }
+  .mob-body .summary-box strong { color: var(--m-gold); }
+  .mob-body h2.sec-h2 {
+    margin: 14px 0 8px;
+    font-family: var(--m-title-font);
+    font-size: 1.1em;
+    color: var(--m-ink);
+    gap: 8px;
+  }
+  .mob-body h2.sec-h2:first-child { margin-top: 0; }
+  .mob-body h2.sec-h2::after { background: var(--m-rule); height: 1px; }
+  .mob-body h3.sec-h3 {
+    margin: 12px 0 6px;
+    font-family: var(--font-sans);
+    font-size: 0.98em;
+    color: var(--m-gold);
+  }
+  .mob-body p {
+    margin: 0 0 12px;
+    text-align: left;
+    word-break: keep-all;
+  }
+  .mob-body p.prose-indent { text-indent: 0; }
+  .mob-body p.lead-subhead {
+    margin: 12px 0 5px;
+    font-size: 0.92em;
+    color: var(--m-gold);
+  }
+  .mob-body ul, .mob-body ol {
+    margin: 0 0 12px;
+    padding-left: 20px;
+    font-family: var(--font-sans);
+    font-size: 0.9em;
+    line-height: 1.62;
+  }
+  .mob-body li { margin-bottom: 5px; }
+  .mob-body code {
+    font-size: 0.84em;
+    background: var(--m-surface);
+    color: var(--m-ink);
+    padding: 1px 4px;
+  }
+  .mob-body .lock-block { margin: 4px 0 12px; }
+  .mob-body .lock-block > ol,
+  .mob-body .lock-block > ul {
+    background: var(--m-card);
+    border: 1px solid var(--m-rule);
+    border-left: 3.5px solid var(--m-accent);
+    border-radius: 5px;
+    padding: 10px 12px 10px 24px;
+    margin: 0 0 10px;
+  }
+  .mob-body .lock-block p.result-line {
+    background: var(--m-res-bg);
+    border-left: 3.5px solid var(--m-accent);
+    border-radius: 4px;
+    padding: 9px 12px;
+    margin: 8px 0 0;
+    font-size: 0.88em;
+    line-height: 1.56;
+  }
+  .mob-body p.note {
+    background: var(--m-surface);
+    border-left: 3px solid var(--m-sub);
+    padding: 9px 11px;
+    margin: 10px 0 12px;
+    font-size: 12.5px;
+    line-height: 1.54;
+    color: var(--m-sub);
+    border-radius: 4px;
+  }
+  .mob-body .term-ref {
+    color: var(--m-pos);
+    border-bottom: 1.5px dotted var(--m-gold-bar);
+  }
+  .mob-body .toc-block ul { font-size: 14px; line-height: 1.72; }
+  .mob-body .toc-block ul ul { font-size: 13px; color: var(--m-sub); }
+  .mob-body .toc-block strong { color: var(--m-gold); }
+  .mob-body .toc-live-grid { grid-template-columns: 1fr; gap: 4px; font-size: 13.5px; }
+  .mob-body .toc-live-link { padding: 6px 4px; color: var(--m-ink); }
+  .mob-body .toc-live-link .pg-n { font-size: 12px; color: var(--m-gold); }
+
+  /* Mobile Figures (100% Width + Tap to Zoom Lightbox!) */
+  .mob-body figure.fig-box {
+    margin: 8px 0 12px;
+    padding: 7px;
+    background: #FFFFFF;
+    border: 1px solid var(--m-rule);
+    border-radius: 6px;
+    cursor: zoom-in;
+    position: relative;
+  }
+  .mobile-reader.mob-style-4 .mob-body figure.fig-box {
+    background: #F4F2EC;
+    border-color: #36453E;
+  }
+  .mob-body figure.fig-box::after {
+    content: '눌러서 크게 보기';
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    background: rgba(19, 46, 36, 0.84);
+    color: #FDE047;
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 99px;
+    pointer-events: none;
+  }
+  .mob-body figure.fig-box figcaption.cap {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.46;
+    color: #5C544B;
+  }
+
+  /* Mobile Tables: Horizontal Scroll + Sticky First Column (Never Shrinks/Truncates Numbers!) */
+  .mob-body .table-wrap {
+    margin: 8px 0 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--m-rule);
+    border-radius: 6px;
+  }
+  .mob-body table.book-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--m-tbl-size);
+    line-height: 1.46;
+    background: var(--m-card);
+    color: var(--m-ink);
+  }
+  .mob-body table.book-table thead th {
+    background: var(--m-accent);
+    color: var(--m-accent-ink);
+    padding: 7px 9px;
+    border-top: none;
+    border-bottom: 2px solid var(--m-gold-bar);
+  }
+  .mob-body table.book-table tbody td {
+    padding: 6.5px 9px;
+    border-bottom: 1px solid var(--m-rule);
+  }
+  .mob-body table.book-table tbody tr:nth-child(even) td { background: var(--m-even-bg); }
+  .mob-body table.book-table th.num,
+  .mob-body table.book-table td.num { font-size: calc(var(--m-tbl-size) - 0.5px); }
+  .mob-body table.book-table td.pos { color: var(--m-pos); }
+  .mob-body table.book-table td.neg { color: var(--m-neg); }
+
+  .mob-body table.book-table.m-wide th:first-child,
+  .mob-body table.book-table.m-wide td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    border-right: 1.5px solid var(--m-rule);
+    white-space: nowrap;
+  }
+  .mob-body table.book-table.m-wide thead th:first-child {
+    z-index: 5;
+    background: var(--m-accent);
+  }
+  .mob-body table.book-table.m-wide tbody td:first-child {
+    background: var(--m-sticky-bg) !important;
+    color: var(--m-ink);
+    font-weight: 700;
+  }
+  .mob-body table.book-table.corr-table {
+    table-layout: auto !important;
+    width: max-content !important;
+    min-width: 100%;
+    font-size: var(--m-corr-size) !important;
+    line-height: 1.35 !important;
+  }
+  .mob-body table.book-table.corr-table th,
+  .mob-body table.book-table.corr-table td {
+    padding: 5.5px 8px !important;
+    font-size: var(--m-corr-size) !important;
+    white-space: nowrap !important;
+  }
+  .mob-body .corr-legend {
+    font-size: 11px;
+    padding: 6px 8px;
+    margin: 0 0 6px;
+    background: var(--m-surface);
+    color: var(--m-sub);
+    border-color: var(--m-rule);
+  }
+  .mobile-reader.mob-style-4 .mob-body table.book-table.corr-table tbody td.corr-diag { background: #262E2A !important; color: #8D9992; }
+  .mobile-reader.mob-style-4 .mob-body table.book-table.corr-table tbody td.corr-hi   { background: #1D4D3B !important; color: #D1FAE5; }
+  .mobile-reader.mob-style-4 .mob-body table.book-table.corr-table tbody td.corr-mid  { background: #1A3A2E !important; color: #A7F3D0; }
+  .mobile-reader.mob-style-4 .mob-body table.book-table.corr-table tbody td.corr-low  { background: #192622 !important; color: #D5DBD7; }
+  .mobile-reader.mob-style-4 .mob-body table.book-table.corr-table tbody td.corr-zero { background: #141917 !important; color: #95A09A; }
+  .mobile-reader.mob-style-4 .mob-body table.book-table.corr-table tbody td.corr-neg  { background: #4B2220 !important; color: #FCA5A5; }
+
+  /* ── Chart Zoom Lightbox (Pinch-Zoom + +/- Buttons!) ── */
+  .chart-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 950;
+    background: rgba(10, 14, 12, 0.95);
+    display: none;
+    flex-direction: column;
+  }
+  .chart-lightbox.open { display: flex; }
+  .lb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+    color: #FAF6EE;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .lb-body {
+    flex: 1;
+    overflow: auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 14px;
+    touch-action: pinch-zoom pan-x pan-y;
+  }
+  .lb-body img {
+    margin: auto;
+    max-width: none;
+    width: 100%;
+    height: auto;
+    background: #FFFFFF;
+    border-radius: 6px;
+    padding: 6px;
+    transition: width 0.16s ease;
+  }
+  .lb-cap {
+    padding: 9px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+    color: #D2CCC0;
+    font-size: 12px;
+    text-align: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
   /* ── Print / Save as PDF: Exact 1:1 with Paginated Master Pages! ── */
   @media print {
+    .mobile-reader,
+    .chart-lightbox {
+      display: none !important;
+    }
     .term-ref {
       color: inherit !important;
       border-bottom: none !important;
@@ -1480,7 +2062,8 @@
       display: none !important;
     }
     .stage,
-    body.view-book .stage {
+    body.view-book .stage,
+    body.view-mobile .stage {
       display: block !important;
       padding: 0 !important;
       margin: 0 !important;
@@ -1553,7 +2136,12 @@
       <option value="any">장 시작: 바로 다음 쪽</option>
       <option value="odd">장 시작: 오른쪽(홀수) 쪽</option>
     </select>
-    <button type="button" id="btn-curl-toggle" class="on" title="4번 모서리 말림 넘김 효과 켜기/끄기">넘김 효과: 켜짐</button>
+    <select id="turn-effect-sel" aria-label="책장 넘김 효과">
+      <option value="none">넘김: 1. 효과 없음</option>
+      <option value="slide" selected>넘김: 2. 옆으로 밀기</option>
+      <option value="fold3d">넘김: 3. 3D 종이 회전</option>
+      <option value="curl">넘김: 4. 모서리 말림</option>
+    </select>
     <button type="button" id="btn-guides">여백선</button>
     <button type="button" id="btn-zoom-out" aria-label="축소">−</button>
     <button type="button" id="btn-zoom-reset">100%</button>
@@ -1590,8 +2178,72 @@
       <input type="checkbox" id="chk-remember" checked> 이어 보기
     </label>
   </div>
-  <div class="rd-hint" id="rd-hint">키보드 ←/→ · 모서리 드래그·클릭 · 스와이프 · 2쪽 차례 클릭으로 이동 · 화면 쪽 = PDF 쪽</div>
+  <div class="rd-hint" id="rd-hint">키보드 ←/→ · 좌우 클릭 · 스와이프 · 2쪽 차례 클릭으로 이동 · 화면 쪽 = PDF 쪽</div>
 </section>
+
+<!-- Mobile Dedicated Reflow Reading Mode (< 600px, True 1:1 Native Pixels, Default: 시안 1 명조 17px + 효과 2 밀기) -->
+<section class="mobile-reader mob-style-1" id="mobile-reader" aria-label="휴대폰 읽기 모드">
+  <div class="mob-top" id="mob-top">
+    <div class="mob-row">
+      <select class="mob-sel" id="mob-chapter-nav" aria-label="장 이동" style="flex:1; min-width:0;"></select>
+      <button type="button" class="mob-btn" id="mob-font-dec" aria-label="글자 작게">가−</button>
+      <span id="mob-font-val" style="font-family:var(--font-mono); font-size:12px; min-width:34px; text-align:center;">17px</span>
+      <button type="button" class="mob-btn" id="mob-font-inc" aria-label="글자 크게">가+</button>
+      <button type="button" class="mob-btn" id="mob-btn-settings" aria-expanded="false">설정 ▾</button>
+    </div>
+    <div class="mob-drawer" id="mob-drawer">
+      <div class="mob-row">
+        <select class="mob-sel" id="mob-style-sel" aria-label="읽기 스타일" style="flex:1;">
+          <option value="mob-style-1" selected>스타일: 1. 명조 17px (기본)</option>
+          <option value="mob-style-2">스타일: 2. 고딕 16px (정보량)</option>
+          <option value="mob-style-3">스타일: 3. 명조 18px (눈 편함)</option>
+          <option value="mob-style-4">스타일: 4. 고딕 17px (다크)</option>
+        </select>
+        <select class="mob-sel" id="mob-fx-sel" aria-label="넘김 효과" style="flex:1;">
+          <option value="none">넘김: 1. 효과 없음</option>
+          <option value="slide" selected>넘김: 2. 옆으로 밀기</option>
+          <option value="fold3d">넘김: 3. 3D 종이 회전</option>
+          <option value="curl">넘김: 4. 모서리 말림</option>
+        </select>
+      </div>
+      <div class="mob-row">
+        <button type="button" class="mob-btn" id="mob-btn-diag" style="flex:1;">사양·쪽 정보</button>
+        <button type="button" class="mob-btn on" id="mob-btn-print" style="flex:1;">PDF 저장 / 인쇄</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mob-stage" id="mob-stage">
+    <div class="mob-layer" id="mob-cur-layer"></div>
+    <div id="mob-st-host"></div>
+  </div>
+  <div class="mob-tap-toast" id="mob-tap-toast">화면 가운데를 누르면 도구막대가 숨겨집니다</div>
+
+  <div class="mob-bot" id="mob-bot">
+    <div class="mob-row">
+      <button type="button" class="mob-btn" id="mob-prev" style="flex:1;">‹ 이전</button>
+      <span id="mob-page-label" style="font-family:var(--font-mono); font-size:12.5px; min-width:86px; text-align:center;">1 / 1화면</span>
+      <button type="button" class="mob-btn on" id="mob-next" style="flex:1;">다음 ›</button>
+    </div>
+  </div>
+</section>
+
+<!-- Full-Resolution Chart Lightbox (Tap Any Graph in Mobile or PC!) -->
+<div class="chart-lightbox" id="chart-lightbox" role="dialog" aria-modal="true" aria-label="그래프 확대 보기">
+  <div class="lb-head">
+    <strong>그래프 크게 보기 (두 손가락 확대 가능)</strong>
+    <div style="display:flex; gap:6px;">
+      <button type="button" class="mob-btn" id="lb-zoom-out">−</button>
+      <button type="button" class="mob-btn" id="lb-zoom-reset">100%</button>
+      <button type="button" class="mob-btn" id="lb-zoom-in">+</button>
+      <button type="button" class="mob-btn on" id="lb-close">닫기</button>
+    </div>
+  </div>
+  <div class="lb-body" id="lb-body">
+    <img id="lb-img" src="" alt="확대 차트">
+  </div>
+  <div class="lb-cap" id="lb-cap"></div>
+</div>
 
 <!-- Diagnostics / Spec Modal -->
 <div class="modal-backdrop" id="diag-modal" role="dialog" aria-modal="true" aria-labelledby="diag-title">
@@ -5669,22 +6321,52 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     try { localStorage.setItem(STORE_PREFIX + key, String(val)); } catch (_) {}
   }
 
+  const VALID_EFFECTS = ['none', 'slide', 'fold3d', 'curl'];
+  const savedFx = loadPref('turnEffect', '');
+  const initialFx = VALID_EFFECTS.indexOf(savedFx) !== -1
+    ? savedFx
+    : (prefersReduced ? 'none' : 'slide'); // Section 5 default: Effect 2 (slide), or 'none' if reduced-motion
+
+  const MOB_STYLE_DEFAULTS = {
+    'mob-style-1': 17,
+    'mob-style-2': 16,
+    'mob-style-3': 18,
+    'mob-style-4': 17
+  };
+  let initMobStyle = loadPref('mobStyle', 'mob-style-1');
+  if (!MOB_STYLE_DEFAULTS[initMobStyle]) initMobStyle = 'mob-style-1';
+  const initMobFont = Math.max(14, Math.min(22, parseInt(loadPref('mobFontSize', String(MOB_STYLE_DEFAULTS[initMobStyle])), 10) || 17));
+
   const state = {
     format: loadPref('format', 'shinguk'),
     chapterStart: loadPref('chapterStart', 'any'), // 'any' | 'odd'
     viewMode: loadPref('viewMode', detectIdealBookMode()), // 'scroll' | 'single' | 'spread'
     viewPinned: loadPref('viewPinned', '0') === '1',
-    curlEnabled: loadPref('curlEnabled', prefersReduced ? '0' : '1') === '1',
+    turnEffect: initialFx, // 'none' | 'slide' | 'fold3d' | 'curl'
     zoom: 1,
     pageIdx: Math.max(0, parseInt(loadPref('lastPage', '0'), 10) || 0),
-    masterPages: [],     // Array of <article class="book-page">
+    masterPages: [],     // Array of <article class="book-page"> (Physical Print Pages)
     chapterStartPages: [], // [{ id, nav, shortNav, pageIdx }]
     termDefPages: {},    // { Rn: pageIdx, U13612: pageIdx, ... }
     splitTables: [],     // [{ chapter, tableLabel, startPage, endPage }]
+    printPaginated: false,
     stFlip: null,
     stAvailable: false,
     animating: false,
-    termReturn: null     // { pageIdx, scrollY, termToken, termKey, originUid }
+    // Mobile Dedicated Reflow Mode (< 600px)
+    isMobileMode: window.innerWidth < 600,
+    mobStyle: initMobStyle,
+    mobFontSize: initMobFont,
+    mobBarsHidden: false,
+    mobPages: [],
+    mobChapterStarts: [],
+    mobTermDefPages: {},
+    mobSplitTables: [],
+    mobPageIdx: Math.max(0, parseInt(loadPref('mobLastPage', '0'), 10) || 0),
+    mobStFlip: null,
+    mobAnimating: false,
+    mobLastWidth: 0,
+    termReturn: null     // { pageIdx, scrollY, termToken, termKey, originUid, wasMobile }
   };
   if (!FORMAT_CONFIG[state.format]) state.format = 'shinguk';
 
@@ -5697,7 +6379,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   const navSel = document.getElementById('chapter-nav');
   const printSizeSel = document.getElementById('print-size');
   const chStartSel = document.getElementById('chapter-start-mode');
-  const btnCurlToggle = document.getElementById('btn-curl-toggle');
+  const turnEffectSel = document.getElementById('turn-effect-sel');
   const btnGuides = document.getElementById('btn-guides');
   const specText = document.getElementById('spec-text');
   const printPageStyle = document.getElementById('print-page-style');
@@ -5715,7 +6397,27 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   const diagContent = document.getElementById('diag-content');
   const termReturnPill = document.getElementById('term-return-pill');
 
+  // Mobile Reader & Lightbox DOM References
+  const mobReader = document.getElementById('mobile-reader');
+  const mobStage = document.getElementById('mob-stage');
+  const mobCurLayer = document.getElementById('mob-cur-layer');
+  const mobStHost = document.getElementById('mob-st-host');
+  const mobChapterNav = document.getElementById('mob-chapter-nav');
+  const mobFontVal = document.getElementById('mob-font-val');
+  const mobBtnSettings = document.getElementById('mob-btn-settings');
+  const mobDrawer = document.getElementById('mob-drawer');
+  const mobStyleSel = document.getElementById('mob-style-sel');
+  const mobFxSel = document.getElementById('mob-fx-sel');
+  const mobPageLabel = document.getElementById('mob-page-label');
+  const mobTapToast = document.getElementById('mob-tap-toast');
+  const chartLightbox = document.getElementById('chart-lightbox');
+  const lbImg = document.getElementById('lb-img');
+  const lbCap = document.getElementById('lb-cap');
+
   chkRemember.checked = loadPref('remember', '1') === '1';
+  turnEffectSel.value = state.turnEffect;
+  mobFxSel.value = state.turnEffect;
+  mobStyleSel.value = state.mobStyle;
 
   /* ── Apply Format CSS & @page Print Rules ── */
   function applyFormatClasses() {
@@ -6208,6 +6910,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     state.chapterStartPages = chapterStarts;
     state.termDefPages = termDefPages;
     state.splitTables = splitTables;
+    state.printPaginated = true;
 
     // Mount master pages into #book-root (Scroll View + Master Print DOM!)
     root.innerHTML = '';
@@ -6251,10 +6954,6 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     if (state.viewMode === 'scroll') return 'scroll';
     if (window.innerWidth < 768) return 'single';
     return state.viewMode;
-  }
-
-  function isCurlActive() {
-    return getEffectiveViewMode() !== 'scroll' && state.curlEnabled;
   }
 
   /* ── Compute Book Reader Pixel Dimensions (Maximizes Mobile 1-Page & Tablet Landscape 2-Page!) ── */
@@ -6398,19 +7097,19 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     }
   }
 
-  function renderCustomBookSpread() {
-    readerBook.innerHTML = '';
+  function buildSpreadLayerEl(pageIdx) {
+    const layer = document.createElement('div');
+    layer.className = 'rd-spread-layer';
     const isSingle = getEffectiveViewMode() === 'single';
-    readerBook.classList.toggle('single-mode', isSingle);
-    const pair = getSpreadPair(state.pageIdx);
+    const pair = getSpreadPair(pageIdx);
 
     if (isSingle) {
       const slot = document.createElement('div');
       slot.className = 'rd-slot has-page';
       const n = clonePageForReader(pair.right);
       if (n) slot.appendChild(n);
-      readerBook.appendChild(slot);
-      return;
+      layer.appendChild(slot);
+      return layer;
     }
 
     const lSlot = document.createElement('div');
@@ -6421,8 +7120,152 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     rSlot.className = 'rd-slot right-slot' + (pair.right !== null ? ' has-page' : '');
     if (pair.right !== null) rSlot.appendChild(clonePageForReader(pair.right));
 
-    readerBook.appendChild(lSlot);
-    readerBook.appendChild(rSlot);
+    layer.appendChild(lSlot);
+    layer.appendChild(rSlot);
+    return layer;
+  }
+
+  function renderCustomBookSpread() {
+    readerBook.innerHTML = '';
+    const isSingle = getEffectiveViewMode() === 'single';
+    readerBook.classList.toggle('single-mode', isSingle);
+    readerBook.classList.remove('slide-clip');
+    readerBook.appendChild(buildSpreadLayerEl(state.pageIdx));
+  }
+
+  function runDesktopSlide(targetIdx, dir) {
+    state.animating = true;
+    readerBook.classList.add('slide-clip');
+    const curLayer = readerBook.querySelector('.rd-spread-layer') || buildSpreadLayerEl(state.pageIdx);
+    if (!curLayer.parentNode) readerBook.appendChild(curLayer);
+    const incLayer = buildSpreadLayerEl(targetIdx);
+    incLayer.classList.add(dir > 0 ? 'rd-enter-next' : 'rd-enter-prev');
+    readerBook.appendChild(incLayer);
+
+    incLayer.getBoundingClientRect();
+    curLayer.classList.add('rd-slide-anim', dir > 0 ? 'rd-leave-next' : 'rd-leave-prev');
+    incLayer.classList.add('rd-slide-anim');
+    incLayer.classList.remove('rd-enter-next', 'rd-enter-prev');
+
+    setTimeout(function () {
+      state.pageIdx = targetIdx;
+      renderCustomBookSpread();
+      state.animating = false;
+      syncReaderChrome();
+      applyActiveTermHighlight();
+    }, 335);
+  }
+
+  function runDesktopFold3D(targetIdx, dir) {
+    state.animating = true;
+    readerBook.classList.remove('slide-clip');
+    const isSingle = getEffectiveViewMode() === 'single';
+    const oldPair = getSpreadPair(state.pageIdx);
+    const newPair = getSpreadPair(targetIdx);
+
+    const leaf = document.createElement('div');
+    const front = document.createElement('div');
+    front.className = 'rd-3d-face front';
+    const back = document.createElement('div');
+    back.className = 'rd-3d-face back';
+    const shadeF = document.createElement('div');
+    shadeF.className = 'rd-3d-shade';
+    const shadeB = document.createElement('div');
+    shadeB.className = 'rd-3d-shade';
+
+    if (isSingle) {
+      leaf.className = 'rd-3d-leaf single-leaf';
+      const frontIdx = dir > 0 ? state.pageIdx : targetIdx;
+      const underIdx = dir > 0 ? targetIdx : state.pageIdx;
+      readerBook.innerHTML = '';
+      readerBook.appendChild(buildSpreadLayerEl(underIdx));
+      if (frontIdx !== null) front.appendChild(clonePageForReader(frontIdx));
+      front.appendChild(shadeF);
+      back.appendChild(shadeB);
+      leaf.appendChild(front);
+      leaf.appendChild(back);
+      readerBook.appendChild(leaf);
+
+      leaf.style.transform = dir > 0 ? 'rotateY(0deg)' : 'rotateY(-115deg)';
+      leaf.getBoundingClientRect();
+      leaf.style.transition = 'transform 0.46s cubic-bezier(0.32, 0.04, 0.25, 1)';
+      shadeF.style.opacity = dir > 0 ? '0.88' : '0';
+      leaf.style.transform = dir > 0 ? 'rotateY(-115deg)' : 'rotateY(0deg)';
+
+      setTimeout(function () {
+        state.pageIdx = targetIdx;
+        renderCustomBookSpread();
+        state.animating = false;
+        syncReaderChrome();
+        applyActiveTermHighlight();
+      }, 475);
+      return;
+    }
+
+    // Spread 3D book flip around central spine
+    readerBook.innerHTML = '';
+    const baseLayer = document.createElement('div');
+    baseLayer.className = 'rd-spread-layer';
+
+    if (dir > 0) {
+      const lBase = document.createElement('div');
+      lBase.className = 'rd-slot left-slot' + (oldPair.left !== null ? ' has-page' : '');
+      if (oldPair.left !== null) lBase.appendChild(clonePageForReader(oldPair.left));
+      const rBase = document.createElement('div');
+      rBase.className = 'rd-slot right-slot' + (newPair.right !== null ? ' has-page' : '');
+      if (newPair.right !== null) rBase.appendChild(clonePageForReader(newPair.right));
+      baseLayer.appendChild(lBase);
+      baseLayer.appendChild(rBase);
+      readerBook.appendChild(baseLayer);
+
+      leaf.className = 'rd-3d-leaf from-right';
+      if (oldPair.right !== null) front.appendChild(clonePageForReader(oldPair.right));
+      if (newPair.left !== null) back.appendChild(clonePageForReader(newPair.left));
+      front.appendChild(shadeF);
+      back.appendChild(shadeB);
+      leaf.appendChild(front);
+      leaf.appendChild(back);
+      readerBook.appendChild(leaf);
+
+      leaf.style.transform = 'rotateY(0deg)';
+      leaf.getBoundingClientRect();
+      leaf.style.transition = 'transform 0.52s cubic-bezier(0.32, 0.04, 0.22, 1)';
+      shadeF.style.opacity = '0.82';
+      leaf.style.transform = 'rotateY(-180deg)';
+    } else {
+      const lBase = document.createElement('div');
+      lBase.className = 'rd-slot left-slot' + (newPair.left !== null ? ' has-page' : '');
+      if (newPair.left !== null) lBase.appendChild(clonePageForReader(newPair.left));
+      const rBase = document.createElement('div');
+      rBase.className = 'rd-slot right-slot' + (oldPair.right !== null ? ' has-page' : '');
+      if (oldPair.right !== null) rBase.appendChild(clonePageForReader(oldPair.right));
+      baseLayer.appendChild(lBase);
+      baseLayer.appendChild(rBase);
+      readerBook.appendChild(baseLayer);
+
+      leaf.className = 'rd-3d-leaf from-left';
+      if (oldPair.left !== null) front.appendChild(clonePageForReader(oldPair.left));
+      if (newPair.right !== null) back.appendChild(clonePageForReader(newPair.right));
+      front.appendChild(shadeF);
+      back.appendChild(shadeB);
+      leaf.appendChild(front);
+      leaf.appendChild(back);
+      readerBook.appendChild(leaf);
+
+      leaf.style.transform = 'rotateY(0deg)';
+      leaf.getBoundingClientRect();
+      leaf.style.transition = 'transform 0.52s cubic-bezier(0.32, 0.04, 0.22, 1)';
+      shadeF.style.opacity = '0.82';
+      leaf.style.transform = 'rotateY(180deg)';
+    }
+
+    setTimeout(function () {
+      state.pageIdx = targetIdx;
+      renderCustomBookSpread();
+      state.animating = false;
+      syncReaderChrome();
+      applyActiveTermHighlight();
+    }, 535);
   }
 
   function runOfflineCurlFallback(targetIdx, dir) {
@@ -6460,14 +7303,12 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     const mode = getEffectiveViewMode();
     const total = state.masterPages.length;
 
-    // Toolbar view buttons (reflect effective mode on narrow phones)
     document.querySelectorAll('[data-view]').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-view') === mode);
     });
-    btnCurlToggle.classList.toggle('on', state.curlEnabled);
-    btnCurlToggle.textContent = state.curlEnabled ? '넘김 효과: 켜짐' : '넘김 효과: 꺼짐';
+    turnEffectSel.value = state.turnEffect;
+    mobFxSel.value = state.turnEffect;
 
-    // Page indicator
     if (mode === 'single') {
       rdPageLabel.textContent = (state.pageIdx === 0 ? '표지 (' : '') + (state.pageIdx + 1) + ' / ' + total + '쪽' + (state.pageIdx === 0 ? ')' : '');
       rdJumpInput.value = String(state.pageIdx + 1);
@@ -6492,7 +7333,6 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     zonePrev.classList.toggle('disabled', !canPrevPage());
     zoneNext.classList.toggle('disabled', !canNextPage());
 
-    // Sync chapter-nav dropdown to current chapter
     let activeChStart = 0;
     for (let i = 0; i < state.chapterStartPages.length; i++) {
       if (state.chapterStartPages[i].pageIdx <= state.pageIdx) {
@@ -6501,14 +7341,15 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     }
     navSel.value = String(activeChStart);
 
-    // Hint text
-    if (isCurlActive()) {
-      rdHint.textContent = state.stAvailable
-        ? '모서리 드래그·클릭(Page Curl) · 키보드 ←/→ · 스와이프 · 계산 용어(R12 등) 터치 시 설명 이동/복귀 · 화면 쪽 = PDF 쪽'
-        : '키보드 ←/→ · 좌우 클릭 · 스와이프(오프라인 말림 효과) · 계산 용어(R12 등) 터치 시 설명 이동/복귀';
-    } else {
-      rdHint.textContent = '즉시 전환 모드 · 키보드 ←/→ · 좌우 클릭 · 스와이프 · 계산 용어(R12 등) 터치 시 설명 이동/복귀';
-    }
+    const FX_HINTS = {
+      none: '즉시 전환 모드 · 키보드 ←/→ · 좌우 클릭 · 스와이프 · 계산 용어(R12 등) 클릭 시 설명 이동/복귀 · 화면 쪽 = PDF 쪽',
+      slide: '옆으로 밀기(슬라이드) · 키보드 ←/→ · 좌우 클릭 · 스와이프 · 계산 용어(R12 등) 클릭 시 설명 이동/복귀 · 화면 쪽 = PDF 쪽',
+      fold3d: '3D 종이 회전 · 키보드 ←/→ · 좌우 클릭 · 스와이프 · 계산 용어(R12 등) 클릭 시 설명 이동/복귀 · 화면 쪽 = PDF 쪽',
+      curl: state.stAvailable
+        ? '모서리 말림(Page Curl) · 모서리 드래그·클릭 · 키보드 ←/→ · 계산 용어(R12 등) 클릭 시 설명 이동/복귀 · 화면 쪽 = PDF 쪽'
+        : '모서리 말림(오프라인 폴백) · 키보드 ←/→ · 좌우 클릭 · 스와이프 · 화면 쪽 = PDF 쪽'
+    };
+    rdHint.textContent = FX_HINTS[state.turnEffect] || FX_HINTS.slide;
 
     if (chkRemember.checked) {
       savePref('lastPage', state.pageIdx);
@@ -6526,6 +7367,21 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   }
 
   function renderActiveView() {
+    if (state.isMobileMode) {
+      document.body.classList.add('view-mobile');
+      document.body.classList.remove('view-book');
+      destroyStFlip();
+      renderMobileView();
+      return;
+    }
+
+    document.body.classList.remove('view-mobile');
+    destroyMobStFlip();
+
+    if (!state.printPaginated) {
+      paginateAll();
+    }
+
     const mode = getEffectiveViewMode();
     const isBook = mode !== 'scroll';
     document.body.classList.toggle('view-book', isBook);
@@ -6539,7 +7395,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     }
 
     computeReaderMetrics();
-    if (state.curlEnabled && window.St && window.St.PageFlip) {
+    if (state.turnEffect === 'curl' && window.St && window.St.PageFlip) {
       const ok = mountStFlip();
       if (ok) {
         syncReaderChrome();
@@ -6557,6 +7413,11 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
 
   function navigateToPage(targetIdx, opts) {
     const o = opts || {};
+    if (state.isMobileMode) {
+      mobNavigateTo(targetIdx, o);
+      return;
+    }
+
     targetIdx = Math.max(0, Math.min(state.masterPages.length - 1, targetIdx));
     const mode = getEffectiveViewMode();
 
@@ -6571,7 +7432,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
 
     if (state.animating) return;
 
-    if (state.curlEnabled && state.stFlip) {
+    if (state.turnEffect === 'curl' && state.stFlip) {
       state.pageIdx = targetIdx;
       state.stFlip.turnToPage(targetIdx);
       syncReaderChrome();
@@ -6589,19 +7450,24 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     }
 
     const dir = targetIdx >= state.pageIdx ? 1 : -1;
-    if (state.curlEnabled && !o.instant) {
-      runOfflineCurlFallback(targetIdx, dir);
-    } else {
+    if (o.instant || state.turnEffect === 'none') {
       state.pageIdx = targetIdx;
       renderCustomBookSpread();
       syncReaderChrome();
       applyActiveTermHighlight();
+    } else if (state.turnEffect === 'slide') {
+      runDesktopSlide(targetIdx, dir);
+    } else if (state.turnEffect === 'fold3d') {
+      runDesktopFold3D(targetIdx, dir);
+    } else {
+      runOfflineCurlFallback(targetIdx, dir);
     }
   }
 
   function flipNext() {
+    if (state.isMobileMode) { mobFlipNext(); return; }
     if (!canNextPage() || state.animating) return;
-    if (state.curlEnabled && state.stFlip) {
+    if (state.turnEffect === 'curl' && state.stFlip) {
       state.stFlip.flipNext('bottom');
       return;
     }
@@ -6609,15 +7475,791 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   }
 
   function flipPrev() {
+    if (state.isMobileMode) { mobFlipPrev(); return; }
     if (!canPrevPage() || state.animating) return;
-    if (state.curlEnabled && state.stFlip) {
+    if (state.turnEffect === 'curl' && state.stFlip) {
       state.stFlip.flipPrev('bottom');
       return;
     }
     navigateToPage(getPrevPageIdx());
   }
 
-  /* ── Interactive Calculation Term Jump & Return (Click/Tap -> Definition -> 2nd Tap or Back -> Origin!) ── */
+  /* ════════════════════════════════════════════════════════════════════════
+     MOBILE DEDICATED REFLOW READING MODE (< 600px · True 1:1 Native Pixels)
+     Default: 시안 1 (명조 17px · 넉넉한 여백) + 넘김 효과 2 (옆으로 밀기)
+     ════════════════════════════════════════════════════════════════════════ */
+  function createMobPage(screenNum, runningTitle, opts) {
+    const o = opts || {};
+    const art = document.createElement('article');
+    art.className = 'mob-page' + (o.isCover ? ' mob-cover' : '');
+    art.setAttribute('data-page', String(screenNum));
+    if (o.chapterId) art.setAttribute('data-chapter-id', o.chapterId);
+
+    if (o.isCover) {
+      art.innerHTML = o.coverHtml;
+      return { el: art, body: null };
+    }
+
+    const head = document.createElement('div');
+    head.className = 'mob-head';
+    head.innerHTML = '<span>카나리 · 읽기 모드</span><span>' + escapeHtml(runningTitle || '') + '</span>';
+
+    const body = document.createElement('div');
+    body.className = 'mob-body' + (o.isRefs ? ' refs-body' : '');
+
+    const foot = document.createElement('div');
+    foot.className = 'mob-foot';
+    foot.innerHTML = '<span>' + escapeHtml(o.shortNav || '') + '</span><span class="mob-pg-num">화면 ' + screenNum + '</span>';
+
+    art.appendChild(head);
+    art.appendChild(body);
+    art.appendChild(foot);
+    return { el: art, body: body };
+  }
+
+  function applyMobThemeVars() {
+    mobReader.classList.remove('mob-style-1', 'mob-style-2', 'mob-style-3', 'mob-style-4');
+    mobReader.classList.add(state.mobStyle);
+    mobReader.style.setProperty('--m-size', state.mobFontSize + 'px');
+    mobStyleSel.value = state.mobStyle;
+    mobFxSel.value = state.turnEffect;
+    mobFontVal.textContent = state.mobFontSize + 'px';
+  }
+
+  function paginateMobileReflow(anchorFlowId) {
+    applyMobThemeVars();
+    const vw = window.innerWidth || 384;
+    const vh = window.innerHeight || 760;
+    state.mobLastWidth = vw;
+
+    const host = document.createElement('div');
+    host.className = 'page-measure-host mobile-reader ' + state.mobStyle;
+    host.style.display = 'flex';
+    host.style.position = 'fixed';
+    host.style.left = '-20000px';
+    host.style.top = '0';
+    host.style.width = vw + 'px';
+    host.style.height = vh + 'px';
+    host.style.setProperty('--m-size', state.mobFontSize + 'px');
+    document.body.appendChild(host);
+
+    const probe = createMobPage(2, '측정', { shortNav: '측정' });
+    host.appendChild(probe.el);
+    const maxBodyH = probe.body.clientHeight;
+    host.removeChild(probe.el);
+
+    const pages = [];
+    const chStarts = [];
+    const termDefPages = {};
+    const splitTables = [];
+    let curPg = null;
+    let curCh = null;
+    let lastHead = '';
+
+    function openMobPage(ch, isFirst) {
+      if (curPg && curPg.el.parentNode === host) host.removeChild(curPg.el);
+      const num = pages.length + 1;
+      curPg = createMobPage(num, ch.runningTitle, {
+        chapterId: isFirst ? ch.id : '',
+        shortNav: ch.shortNav,
+        isRefs: Boolean(ch.isRefs)
+      });
+      host.appendChild(curPg.el);
+      pages.push(curPg.el);
+      return curPg;
+    }
+
+    function mobOverflows() {
+      return curPg.body.scrollHeight > maxBodyH + 1;
+    }
+
+    function markWideTable(tblWrap) {
+      const tbl = tblWrap.querySelector('table.book-table');
+      if (!tbl) return;
+      const thCount = tbl.querySelectorAll('thead th').length;
+      if (thCount >= 3 || tbl.classList.contains('corr-table')) {
+        tbl.classList.add('m-wide');
+      }
+    }
+
+    function placeMobTable(tblWrap, isLock) {
+      markWideTable(tblWrap);
+      const tbl = tblWrap.querySelector('table.book-table');
+      const thead = tbl ? tbl.querySelector('thead') : null;
+      const tbody = tbl ? tbl.querySelector('tbody') : null;
+      const flowId = tblWrap.getAttribute('data-flow-id') || '';
+
+      const wrapFn = function (el) {
+        if (!isLock) return el;
+        const lb = document.createElement('div');
+        lb.className = 'lock-block';
+        lb.setAttribute('data-locked', 'true');
+        if (flowId) lb.setAttribute('data-flow-id', flowId);
+        lb.appendChild(el);
+        return lb;
+      };
+
+      if (!tbl || !thead || !tbody) {
+        const w = wrapFn(tblWrap);
+        if (curPg.body.children.length > 0) openMobPage(curCh, false);
+        curPg.body.appendChild(w);
+        return;
+      }
+
+      const whole = wrapFn(tblWrap);
+      curPg.body.appendChild(whole);
+      if (!mobOverflows()) return;
+      curPg.body.removeChild(whole);
+
+      // If table fits on a fresh screen, move whole table only if current screen is already >= 45% full
+      const curFill = curPg.body.scrollHeight / Math.max(1, maxBodyH);
+      if (curPg.body.children.length > 0 && curFill > 0.45) {
+        openMobPage(curCh, false);
+        curPg.body.appendChild(whole);
+        if (!mobOverflows()) return;
+        curPg.body.removeChild(whole);
+      }
+
+      // Split rows across screens with repeated <thead>
+      const rows = Array.from(tbody.children);
+      const startNum = pages.length;
+      let chunkIdx = 0;
+      let rIdx = 0;
+
+      while (rIdx < rows.length) {
+        if (chunkIdx > 0) openMobPage(curCh, false);
+        const cw = document.createElement('div');
+        cw.className = tblWrap.className || 'table-wrap';
+        if (flowId && chunkIdx === 0) cw.setAttribute('data-flow-id', flowId);
+        if (chunkIdx === 0) {
+          const lg = tblWrap.querySelector('.corr-legend');
+          if (lg) cw.appendChild(lg.cloneNode(true));
+        } else {
+          const cn = document.createElement('div');
+          cn.className = 'table-cont-note';
+          cn.textContent = '(앞 화면에서 계속)';
+          cw.appendChild(cn);
+        }
+        const ct = document.createElement('table');
+        ct.className = tbl.className;
+        ct.appendChild(thead.cloneNode(true));
+        const cb = document.createElement('tbody');
+        ct.appendChild(cb);
+        cw.appendChild(ct);
+
+        const holder = wrapFn(cw);
+        curPg.body.appendChild(holder);
+
+        let placed = 0;
+        while (rIdx < rows.length) {
+          const rc = rows[rIdx].cloneNode(true);
+          cb.appendChild(rc);
+          if (mobOverflows()) {
+            cb.removeChild(rc);
+            break;
+          }
+          placed++;
+          rIdx++;
+        }
+        if (placed === 0 && curPg.body.children.length > 1) {
+          curPg.body.removeChild(holder);
+          openMobPage(curCh, false);
+          continue;
+        }
+        if (placed === 0) {
+          cb.appendChild(rows[rIdx].cloneNode(true));
+          rIdx++;
+        }
+        chunkIdx++;
+      }
+
+      if (pages.length > startNum) {
+        splitTables.push({
+          chapter: curCh.nav,
+          tableLabel: lastHead || '표',
+          startPage: startNum,
+          endPage: pages.length
+        });
+      }
+    }
+
+    function placeMobList(listEl, isLock) {
+      const flowId = listEl.getAttribute('data-flow-id') || '';
+      const wrapFn = function (el) {
+        if (!isLock) return el;
+        const lb = document.createElement('div');
+        lb.className = 'lock-block';
+        lb.setAttribute('data-locked', 'true');
+        if (flowId) lb.setAttribute('data-flow-id', flowId);
+        lb.appendChild(el);
+        return lb;
+      };
+
+      const whole = wrapFn(listEl);
+      curPg.body.appendChild(whole);
+      if (!mobOverflows()) return;
+      curPg.body.removeChild(whole);
+
+      const items = Array.from(listEl.children);
+      if (items.length <= 1) {
+        if (curPg.body.children.length > 0) openMobPage(curCh, false);
+        curPg.body.appendChild(whole);
+        return;
+      }
+
+      const tag = listEl.tagName.toLowerCase();
+      let startN = tag === 'ol' ? (parseInt(listEl.getAttribute('start') || '1', 10) || 1) : 1;
+      let idx = 0;
+      let firstChunk = true;
+
+      while (idx < items.length) {
+        const sub = document.createElement(tag);
+        if (listEl.className) sub.className = listEl.className;
+        if (listEl.hasAttribute('data-term-def')) sub.setAttribute('data-term-def', listEl.getAttribute('data-term-def'));
+        if (flowId && firstChunk) sub.setAttribute('data-flow-id', flowId);
+        if (tag === 'ol' && startN !== 1) sub.setAttribute('start', String(startN));
+        const holder = wrapFn(sub);
+        curPg.body.appendChild(holder);
+
+        let placed = 0;
+        while (idx < items.length) {
+          const lc = items[idx].cloneNode(true);
+          sub.appendChild(lc);
+          if (mobOverflows()) {
+            sub.removeChild(lc);
+            break;
+          }
+          placed++;
+          idx++;
+          startN++;
+        }
+        if (placed === 0) {
+          curPg.body.removeChild(holder);
+          if (!firstChunk && curPg.body.children.length === 0) {
+            sub.appendChild(items[idx].cloneNode(true));
+            curPg.body.appendChild(holder);
+            idx++;
+            startN++;
+          } else {
+            openMobPage(curCh, false);
+          }
+        } else if (idx < items.length) {
+          openMobPage(curCh, false);
+        }
+        firstChunk = false;
+      }
+    }
+
+    function placeMobNode(node, nextNode, isLock) {
+      if (!node || node.nodeType !== 1) return;
+      if (node.tagName === 'H2' || node.tagName === 'H3') {
+        lastHead = node.textContent.trim();
+      }
+
+      // Orphan heading protection
+      if ((node.tagName === 'H2' || node.tagName === 'H3' || node.classList.contains('lead-subhead')) && nextNode) {
+        curPg.body.appendChild(node);
+        const rem = maxBodyH - curPg.body.scrollHeight;
+        if ((mobOverflows() || rem < 86) && curPg.body.children.length > 1) {
+          curPg.body.removeChild(node);
+          openMobPage(curCh, false);
+          curPg.body.appendChild(node);
+        }
+        if (node.hasAttribute('data-term-def') && node.tagName === 'H2') {
+          const dk = node.getAttribute('data-term-def');
+          if (termDefPages[dk] === undefined) termDefPages[dk] = pages.length - 1;
+        }
+        return;
+      }
+
+      // LOCK block: keep intact if fits; if longer than remaining or screen, continue smoothly onto next screen!
+      if (node.classList.contains('lock-block') && !isLock) {
+        curPg.body.appendChild(node);
+        if (!mobOverflows()) return;
+        curPg.body.removeChild(node);
+
+        // If current screen is already mostly full (>55%), try fresh screen first
+        if (curPg.body.children.length > 0 && (curPg.body.scrollHeight / Math.max(1, maxBodyH)) > 0.55) {
+          openMobPage(curCh, false);
+          curPg.body.appendChild(node);
+          if (!mobOverflows()) return;
+          curPg.body.removeChild(node);
+        }
+
+        const kids = Array.from(node.children);
+        const parentFid = node.getAttribute('data-flow-id') || '';
+        for (let k = 0; k < kids.length; k++) {
+          if (k === 0 && parentFid && !kids[k].hasAttribute('data-flow-id')) {
+            kids[k].setAttribute('data-flow-id', parentFid);
+          }
+          placeMobNode(kids[k], kids[k + 1] || null, true);
+        }
+        return;
+      }
+
+      if (node.classList.contains('table-wrap')) {
+        placeMobTable(node, isLock);
+        return;
+      }
+
+      if (node.tagName === 'UL' || node.tagName === 'OL') {
+        placeMobList(node, isLock);
+        return;
+      }
+
+      let toPlace = node;
+      if (isLock) {
+        const lb = document.createElement('div');
+        lb.className = 'lock-block';
+        lb.setAttribute('data-locked', 'true');
+        lb.appendChild(node);
+        toPlace = lb;
+      }
+      curPg.body.appendChild(toPlace);
+      if (mobOverflows() && curPg.body.children.length > 1) {
+        curPg.body.removeChild(toPlace);
+        openMobPage(curCh, false);
+        curPg.body.appendChild(toPlace);
+      }
+      if (node.hasAttribute('data-term-def') && node.tagName === 'H2') {
+        const dk = node.getAttribute('data-term-def');
+        if (termDefPages[dk] === undefined) termDefPages[dk] = pages.length - 1;
+      }
+    }
+
+    let mobTocSlot = null;
+
+    for (let s = 0; s < parsedChapters.length; s++) {
+      const ch = parsedChapters[s];
+      curCh = ch;
+      lastHead = ch.nav;
+
+      if (ch.kind === 'cover') {
+        const cp = createMobPage(1, '', { isCover: true, chapterId: ch.id, coverHtml: ch.html });
+        pages.push(cp.el);
+        chStarts.push({ id: ch.id, nav: ch.nav, shortNav: ch.shortNav, pageIdx: 0 });
+        continue;
+      }
+
+      if (ch.kind === 'toc') {
+        openMobPage(ch, true);
+        chStarts.push({ id: ch.id, nav: ch.nav, shortNav: ch.shortNav, pageIdx: pages.length - 1 });
+        curPg.body.innerHTML = ch.innerHtml;
+        mobTocSlot = curPg.body.querySelector('.toc-block');
+        continue;
+      }
+
+      openMobPage(ch, true);
+      chStarts.push({ id: ch.id, nav: ch.nav, shortNav: ch.shortNav, pageIdx: pages.length - 1 });
+
+      const temp = document.createElement('div');
+      temp.innerHTML = ch.bridgeHtml + ch.headerHtml + ch.bodyHtml;
+
+      if (ch.isGlossary) {
+        const kids = Array.from(temp.children);
+        for (let k = 0; k < kids.length; k++) {
+          const el = kids[k];
+          if (el.tagName === 'H2') {
+            const tm = el.textContent.trim().match(/^(Rn|U13612|W13612|A136|S12|MA10)\b/);
+            if (tm) {
+              el.setAttribute('data-term-def', tm[1]);
+              if (kids[k + 1] && (kids[k + 1].tagName === 'UL' || kids[k + 1].tagName === 'P')) {
+                kids[k + 1].setAttribute('data-term-def', tm[1]);
+              }
+            }
+          }
+        }
+      }
+
+      annotateTermRefsInElement(temp);
+
+      const flowNodes = Array.from(temp.children);
+      for (let f = 0; f < flowNodes.length; f++) {
+        flowNodes[f].setAttribute('data-flow-id', 'ch' + s + '-b' + f);
+      }
+      for (let f = 0; f < flowNodes.length; f++) {
+        placeMobNode(flowNodes[f], flowNodes[f + 1] || null, false);
+      }
+    }
+
+    if (curPg && curPg.el.parentNode === host) host.removeChild(curPg.el);
+    document.body.removeChild(host);
+
+    // Update total count in mobile page footers
+    const total = pages.length;
+    pages.forEach(function (pg, i) {
+      const fn = pg.querySelector('.mob-pg-num');
+      if (fn) fn.textContent = (i + 1) + ' / ' + total + '화면';
+    });
+
+    // Populate #mob-chapter-nav with live mobile screen numbers
+    mobChapterNav.innerHTML = '';
+    chStarts.forEach(function (c) {
+      const opt = document.createElement('option');
+      opt.value = String(c.pageIdx);
+      opt.textContent = c.nav + ' (' + (c.pageIdx + 1) + '화면)';
+      mobChapterNav.appendChild(opt);
+    });
+
+    // Make TOC page scrollable/clickable if user visits page 2 on mobile
+    if (mobTocSlot) {
+      const liveIdx = document.createElement('div');
+      liveIdx.className = 'toc-live-index';
+      let g = '<div class="toc-live-title">장 바로 가기 (누르면 이동)</div><div class="toc-live-grid">';
+      chStarts.forEach(function (c) {
+        if (c.id === 'sec-cover' || c.id === 'sec-toc') return;
+        const lbl = c.nav.indexOf('부록 ') === 0 ? c.nav.replace(' · ', ' ') : c.shortNav;
+        g += '<div class="toc-live-link" data-goto-page="' + c.pageIdx + '"><span>' + escapeHtml(lbl) + '</span><span class="pg-n">' + (c.pageIdx + 1) + '화면</span></div>';
+      });
+      g += '</div>';
+      liveIdx.innerHTML = g;
+      mobTocSlot.appendChild(liveIdx);
+      const tocBody = mobTocSlot.closest('.mob-body');
+      if (tocBody) tocBody.style.overflowY = 'auto';
+    }
+
+    state.mobPages = pages;
+    state.mobChapterStarts = chStarts;
+    state.mobTermDefPages = termDefPages;
+    state.mobSplitTables = splitTables;
+
+    // Anchor back to exact paragraph after font-size / theme reflow!
+    if (anchorFlowId) {
+      for (let i = 0; i < pages.length; i++) {
+        if (pages[i].querySelector('[data-flow-id="' + anchorFlowId + '"]')) {
+          state.mobPageIdx = i;
+          break;
+        }
+      }
+    }
+    if (state.mobPageIdx >= pages.length) state.mobPageIdx = Math.max(0, pages.length - 1);
+
+    window.__canaryMobileStats = {
+      style: state.mobStyle,
+      fontSize: state.mobFontSize,
+      totalScreens: pages.length,
+      turnEffect: state.turnEffect,
+      splitTables: splitTables
+    };
+  }
+
+  function getCurrentMobAnchor() {
+    const pg = state.mobPages[state.mobPageIdx];
+    if (!pg) return null;
+    const el = pg.querySelector('[data-flow-id]');
+    return el ? el.getAttribute('data-flow-id') : null;
+  }
+
+  function destroyMobStFlip() {
+    if (state.mobStFlip) {
+      try { state.mobStFlip.destroy(); } catch (_) {}
+      state.mobStFlip = null;
+    }
+    mobStHost.innerHTML = '';
+    mobStHost.classList.remove('active');
+    mobCurLayer.style.display = '';
+  }
+
+  function mountMobStFlip() {
+    destroyMobStFlip();
+    if (!(window.St && window.St.PageFlip) || state.mobPages.length === 0) return false;
+
+    const w = mobStage.clientWidth || window.innerWidth;
+    const h = mobStage.clientHeight || window.innerHeight;
+    const host = document.createElement('div');
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < state.mobPages.length; i++) {
+      const item = document.createElement('div');
+      item.style.width = w + 'px';
+      item.style.height = h + 'px';
+      item.appendChild(state.mobPages[i].cloneNode(true));
+      frag.appendChild(item);
+    }
+    host.appendChild(frag);
+    mobStHost.appendChild(host);
+    mobStHost.classList.add('active');
+    mobCurLayer.style.display = 'none';
+
+    try {
+      const pf = new window.St.PageFlip(host, {
+        width: w,
+        height: h,
+        size: 'fixed',
+        showCover: false,
+        usePortrait: true,
+        startPage: state.mobPageIdx,
+        maxShadowOpacity: 0.42,
+        flippingTime: 540,
+        mobileScrollSupport: true,
+        swipeDistance: 28,
+        disableFlipByClick: true,
+        autoSize: false
+      });
+      pf.loadFromHTML(host.children);
+      pf.on('flip', function (e) {
+        if (typeof e.data === 'number') {
+          state.mobPageIdx = e.data;
+          state.mobBarsHidden = true;
+          closeMobDrawer();
+          syncMobChrome();
+          applyActiveTermHighlight();
+        }
+      });
+      state.mobStFlip = pf;
+      return true;
+    } catch (_) {
+      destroyMobStFlip();
+      return false;
+    }
+  }
+
+  function syncMobChrome() {
+    applyMobThemeVars();
+    const total = state.mobPages.length;
+    mobPageLabel.textContent = (state.mobPageIdx + 1) + ' / ' + total + '화면';
+    document.getElementById('mob-prev').disabled = state.mobPageIdx <= 0;
+    document.getElementById('mob-next').disabled = state.mobPageIdx >= total - 1;
+    mobReader.classList.toggle('bars-hidden', state.mobBarsHidden);
+
+    let activeCh = 0;
+    for (let i = 0; i < state.mobChapterStarts.length; i++) {
+      if (state.mobChapterStarts[i].pageIdx <= state.mobPageIdx) {
+        activeCh = state.mobChapterStarts[i].pageIdx;
+      } else break;
+    }
+    mobChapterNav.value = String(activeCh);
+
+    if (chkRemember.checked) {
+      savePref('mobLastPage', state.mobPageIdx);
+    }
+  }
+
+  function renderMobCurrentPage() {
+    mobCurLayer.innerHTML = '';
+    const pg = state.mobPages[state.mobPageIdx];
+    if (pg) mobCurLayer.appendChild(pg.cloneNode(true));
+  }
+
+  function closeMobDrawer() {
+    mobDrawer.classList.remove('open');
+    mobBtnSettings.setAttribute('aria-expanded', 'false');
+    mobBtnSettings.textContent = '설정 ▾';
+  }
+
+  let mobAutoHideTimer = null;
+  function scheduleMobBarsAutoHide() {
+    clearTimeout(mobAutoHideTimer);
+    mobAutoHideTimer = setTimeout(function () {
+      if (state.isMobileMode && !mobDrawer.classList.contains('open')) {
+        state.mobBarsHidden = true;
+        syncMobChrome();
+      }
+    }, 2600);
+  }
+
+  let mobToastShown = false;
+  function renderMobileView() {
+    if (state.mobPages.length === 0) {
+      paginateMobileReflow(null);
+    }
+    syncMobChrome();
+
+    if (state.turnEffect === 'curl' && window.St && window.St.PageFlip) {
+      if (mountMobStFlip()) {
+        applyActiveTermHighlight();
+        if (!mobToastShown) {
+          mobToastShown = true;
+          mobTapToast.classList.add('show');
+          setTimeout(function () { mobTapToast.classList.remove('show'); }, 2200);
+          scheduleMobBarsAutoHide();
+        }
+        return;
+      }
+    }
+
+    destroyMobStFlip();
+    renderMobCurrentPage();
+    applyActiveTermHighlight();
+
+    if (!mobToastShown) {
+      mobToastShown = true;
+      mobTapToast.classList.add('show');
+      setTimeout(function () { mobTapToast.classList.remove('show'); }, 2200);
+      scheduleMobBarsAutoHide();
+    }
+  }
+
+  function mobNavigateTo(targetIdx, opts) {
+    const o = opts || {};
+    targetIdx = Math.max(0, Math.min(state.mobPages.length - 1, targetIdx));
+    if (targetIdx === state.mobPageIdx || state.mobAnimating) return;
+    const dir = targetIdx > state.mobPageIdx ? 1 : -1;
+
+    // Auto-hide bars while actively turning pages to maximize reading area
+    if (!o.keepBars && !state.mobBarsHidden) {
+      state.mobBarsHidden = true;
+      closeMobDrawer();
+    }
+
+    if (state.turnEffect === 'curl' && state.mobStFlip) {
+      state.mobPageIdx = targetIdx;
+      if (o.instant || Math.abs(targetIdx - state.mobStFlip.getCurrentPageIndex()) > 1) {
+        state.mobStFlip.turnToPage(targetIdx);
+      } else if (dir > 0) {
+        state.mobStFlip.flipNext('bottom');
+      } else {
+        state.mobStFlip.flipPrev('bottom');
+      }
+      syncMobChrome();
+      applyActiveTermHighlight();
+      return;
+    }
+
+    if (o.instant || state.turnEffect === 'none') {
+      state.mobPageIdx = targetIdx;
+      renderMobCurrentPage();
+      syncMobChrome();
+      applyActiveTermHighlight();
+      return;
+    }
+
+    if (state.turnEffect === 'slide') {
+      state.mobAnimating = true;
+      const inc = document.createElement('div');
+      inc.className = 'mob-layer ' + (dir > 0 ? 'rd-enter-next' : 'rd-enter-prev');
+      inc.appendChild(state.mobPages[targetIdx].cloneNode(true));
+      mobStage.appendChild(inc);
+      inc.getBoundingClientRect();
+      mobCurLayer.classList.add('rd-slide-anim', dir > 0 ? 'rd-leave-next' : 'rd-leave-prev');
+      inc.classList.add('rd-slide-anim');
+      inc.classList.remove('rd-enter-next', 'rd-enter-prev');
+      setTimeout(function () {
+        state.mobPageIdx = targetIdx;
+        mobCurLayer.className = 'mob-layer';
+        renderMobCurrentPage();
+        inc.remove();
+        state.mobAnimating = false;
+        syncMobChrome();
+        applyActiveTermHighlight();
+      }, 330);
+      return;
+    }
+
+    if (state.turnEffect === 'fold3d') {
+      state.mobAnimating = true;
+      const leaf = document.createElement('div');
+      leaf.className = 'mob-3d-leaf';
+      const frontIdx = dir > 0 ? state.mobPageIdx : targetIdx;
+      const underIdx = dir > 0 ? targetIdx : state.mobPageIdx;
+      mobCurLayer.innerHTML = '';
+      mobCurLayer.appendChild(state.mobPages[underIdx].cloneNode(true));
+      leaf.appendChild(state.mobPages[frontIdx].cloneNode(true));
+      mobStage.appendChild(leaf);
+      leaf.style.transform = dir > 0 ? 'rotateY(0deg)' : 'rotateY(-110deg)';
+      leaf.getBoundingClientRect();
+      leaf.style.transition = 'transform 0.44s cubic-bezier(0.32, 0.04, 0.24, 1)';
+      leaf.style.transform = dir > 0 ? 'rotateY(-110deg)' : 'rotateY(0deg)';
+      setTimeout(function () {
+        state.mobPageIdx = targetIdx;
+        renderMobCurrentPage();
+        leaf.remove();
+        state.mobAnimating = false;
+        syncMobChrome();
+        applyActiveTermHighlight();
+      }, 455);
+      return;
+    }
+
+    // Offline curl fallback for mobile
+    state.mobAnimating = true;
+    const ov = document.createElement('div');
+    ov.className = 'curl-fallback-overlay';
+    const peel = document.createElement('div');
+    peel.className = 'curl-peel-sheet';
+    peel.style.clipPath = dir > 0
+      ? 'polygon(100% 100%, 100% 100%, 100% 100%)'
+      : 'polygon(0% 100%, 0% 100%, 0% 100%)';
+    peel.style.transition = 'clip-path 0.42s cubic-bezier(0.28, 0.08, 0.2, 1), opacity 0.14s ease';
+    ov.appendChild(peel);
+    mobStage.appendChild(ov);
+    peel.getBoundingClientRect();
+    peel.style.clipPath = 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)';
+    setTimeout(function () {
+      state.mobPageIdx = targetIdx;
+      renderMobCurrentPage();
+      applyActiveTermHighlight();
+      peel.style.opacity = '0';
+      setTimeout(function () {
+        ov.remove();
+        state.mobAnimating = false;
+        syncMobChrome();
+      }, 145);
+    }, 300);
+  }
+
+  function mobFlipNext() {
+    if (state.mobPageIdx >= state.mobPages.length - 1 || state.mobAnimating) return;
+    if (state.turnEffect === 'curl' && state.mobStFlip) {
+      state.mobStFlip.flipNext('bottom');
+      return;
+    }
+    mobNavigateTo(state.mobPageIdx + 1);
+  }
+  function mobFlipPrev() {
+    if (state.mobPageIdx <= 0 || state.mobAnimating) return;
+    if (state.turnEffect === 'curl' && state.mobStFlip) {
+      state.mobStFlip.flipPrev('bottom');
+      return;
+    }
+    mobNavigateTo(state.mobPageIdx - 1);
+  }
+
+  function rebuildMobileReflow(msg) {
+    const anchor = getCurrentMobAnchor();
+    overlayMsg.textContent = msg || '화면 크기에 맞춰 다시 쪽을 나누는 중입니다…';
+    overlay.classList.remove('hidden');
+    requestAnimationFrame(function () {
+      setTimeout(function () {
+        state.termReturn = null;
+        clearTermHighlights();
+        termReturnPill.classList.remove('show');
+        paginateMobileReflow(anchor);
+        renderMobileView();
+        overlay.classList.add('hidden');
+      }, 25);
+    });
+  }
+
+  /* ── Chart Lightbox (Tap Any Graph -> Pinch-Zoom Full Resolution!) ── */
+  let lbZoom = 100;
+  function applyLbZoom() {
+    lbImg.style.width = lbZoom + '%';
+    document.getElementById('lb-zoom-reset').textContent = lbZoom + '%';
+  }
+  function openChartLightbox(figEl) {
+    const img = figEl.querySelector('img');
+    if (!img) return;
+    const cap = figEl.querySelector('figcaption');
+    lbImg.src = img.getAttribute('src') || '';
+    lbCap.textContent = cap ? cap.textContent : '';
+    lbZoom = 100;
+    applyLbZoom();
+    chartLightbox.classList.add('open');
+    try { history.pushState({ canaryLightbox: true }, ''); } catch (_) {}
+  }
+  function closeChartLightbox(fromPopstate) {
+    if (!chartLightbox.classList.contains('open')) return;
+    chartLightbox.classList.remove('open');
+    if (!fromPopstate && history.state && history.state.canaryLightbox) {
+      try { history.back(); } catch (_) {}
+    }
+  }
+  document.getElementById('lb-close').addEventListener('click', function () { closeChartLightbox(false); });
+  document.getElementById('lb-zoom-in').addEventListener('click', function () { lbZoom = Math.min(240, lbZoom + 30); applyLbZoom(); });
+  document.getElementById('lb-zoom-out').addEventListener('click', function () { lbZoom = Math.max(100, lbZoom - 30); applyLbZoom(); });
+  document.getElementById('lb-zoom-reset').addEventListener('click', function () { lbZoom = 100; applyLbZoom(); });
+
+  /* ── Interactive Calculation Term Jump & Return (Works in PC, Tablet & Mobile Mode!) ── */
   function clearTermHighlights() {
     document.querySelectorAll('.term-target-active').forEach(function (el) {
       el.classList.remove('term-target-active');
@@ -6634,29 +8276,32 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
       return;
     }
     const ret = state.termReturn;
-    const defPageIdx = state.termDefPages[ret.termKey];
-    const isScroll = getEffectiveViewMode() === 'scroll';
-    const pair = getSpreadPair(state.pageIdx);
-    const onDefPage = isScroll || state.pageIdx === defPageIdx || pair.left === defPageIdx || pair.right === defPageIdx;
+    const inMob = state.isMobileMode;
+    const defPageIdx = inMob ? state.mobTermDefPages[ret.termKey] : state.termDefPages[ret.termKey];
+    const isScroll = !inMob && getEffectiveViewMode() === 'scroll';
+    const curIdx = inMob ? state.mobPageIdx : state.pageIdx;
+    const pair = inMob ? { left: null, right: curIdx } : getSpreadPair(curIdx);
+    const onDefPage = isScroll || curIdx === defPageIdx || pair.left === defPageIdx || pair.right === defPageIdx;
 
     if (!onDefPage) {
       termReturnPill.classList.remove('show');
       return;
     }
 
+    const unit = inMob ? '화면' : '쪽';
     termReturnPill.innerHTML =
       '<span class="pill-k">↩ 돌아가기</span>' +
-      '<span>읽던 ' + (ret.pageIdx + 1) + '쪽으로 복귀 (' + escapeHtml(ret.termToken) + ' 다시 눌러도 복귀)</span>';
+      '<span>읽던 ' + (ret.pageIdx + 1) + unit + ' 복귀 (' + escapeHtml(ret.termToken) + ')</span>';
     termReturnPill.classList.add('show');
 
-    const scope = isScroll ? root : readerShell;
+    const scope = inMob ? mobReader : (isScroll ? root : readerShell);
     const matched = scope.querySelectorAll('[data-term-def="' + ret.termKey + '"]');
     matched.forEach(function (el) {
       el.classList.add('term-target-active');
       if (el.tagName === 'H2' && !el.querySelector('.term-back-badge')) {
         const badge = document.createElement('span');
         badge.className = 'term-back-badge';
-        badge.textContent = '↩ ' + (ret.pageIdx + 1) + '쪽으로 복귀';
+        badge.textContent = '↩ ' + (ret.pageIdx + 1) + unit + '으로 복귀';
         el.appendChild(badge);
       }
     });
@@ -6666,21 +8311,21 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     const token = termEl.getAttribute('data-term-token') || termEl.textContent.trim();
     const key = termEl.getAttribute('data-term-key');
     const uid = termEl.getAttribute('data-term-uid');
-    const defPageIdx = state.termDefPages[key];
+    const inMob = state.isMobileMode;
+    const defPageIdx = inMob ? state.mobTermDefPages[key] : state.termDefPages[key];
     if (defPageIdx === undefined) return;
 
-    // If user is already on the definition page for this jump, second tap returns!
+    const curIdx = inMob ? state.mobPageIdx : state.pageIdx;
     if (state.termReturn && state.termReturn.termKey === key) {
-      const pair = getSpreadPair(state.pageIdx);
-      if (state.pageIdx === defPageIdx || pair.left === defPageIdx || pair.right === defPageIdx) {
+      const pair = inMob ? { left: null, right: curIdx } : getSpreadPair(curIdx);
+      if (curIdx === defPageIdx || pair.left === defPageIdx || pair.right === defPageIdx) {
         returnFromTerm(false);
         return;
       }
     }
 
-    // Determine exact page index of the clicked term
-    const hostPage = termEl.closest('.book-page');
-    const originPageIdx = hostPage ? (parseInt(hostPage.getAttribute('data-page'), 10) - 1) : state.pageIdx;
+    const hostPage = termEl.closest('.book-page, .mob-page');
+    const originPageIdx = hostPage ? (parseInt(hostPage.getAttribute('data-page'), 10) - 1) : curIdx;
 
     state.termReturn = {
       pageIdx: Math.max(0, originPageIdx),
@@ -6690,13 +8335,10 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
       originUid: uid
     };
 
-    // Push browser history state so Android/browser Back button returns seamlessly!
-    try {
-      history.pushState({ canaryTermReturn: true }, '');
-    } catch (_) {}
+    try { history.pushState({ canaryTermReturn: true }, ''); } catch (_) {}
 
     navigateToPage(defPageIdx, { instant: true });
-    if (getEffectiveViewMode() === 'scroll') {
+    if (!inMob && getEffectiveViewMode() === 'scroll') {
       const defEl = root.querySelector('h2[data-term-def="' + key + '"]');
       if (defEl) defEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -6714,7 +8356,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
       try { history.back(); } catch (_) {}
     }
 
-    if (getEffectiveViewMode() === 'scroll') {
+    if (!state.isMobileMode && getEffectiveViewMode() === 'scroll') {
       state.pageIdx = ret.pageIdx;
       window.scrollTo({ top: ret.scrollY, behavior: 'smooth' });
       syncReaderChrome();
@@ -6722,7 +8364,6 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
       navigateToPage(ret.pageIdx, { instant: true });
     }
 
-    // Subtle pulse on origin term so eyes find exact reading position
     if (ret.originUid) {
       setTimeout(function () {
         document.querySelectorAll('[data-term-uid="' + ret.originUid + '"]').forEach(function (el) {
@@ -6733,11 +8374,15 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     }
   }
 
-  // Delegated click & touch guard for TOC links, calculation terms, and return-on-second-tap
+  // Delegated click & touch guard for TOC links, calculation terms, charts, and wide tables
   function handleInteractiveStart(ev) {
     const t = ev.target;
     if (!t || !t.closest) return;
-    if (t.closest('[data-goto-page], .term-ref, .term-target-active, .term-back-badge')) {
+    if (t.closest('[data-goto-page], .term-ref, .term-target-active, .term-back-badge, figure.fig-box')) {
+      ev.stopPropagation();
+      return;
+    }
+    if (state.isMobileMode && t.closest('.table-wrap')) {
       ev.stopPropagation();
     }
   }
@@ -6773,6 +8418,13 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     if (termEl) {
       ev.stopPropagation();
       jumpToTermDefinition(termEl);
+      return;
+    }
+
+    const figEl = t.closest('figure.fig-box');
+    if (figEl) {
+      ev.stopPropagation();
+      openChartLightbox(figEl);
     }
   });
 
@@ -6781,12 +8433,19 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   });
 
   window.addEventListener('popstate', function () {
+    if (chartLightbox.classList.contains('open')) {
+      closeChartLightbox(true);
+      return;
+    }
     if (state.termReturn) {
       returnFromTerm(true);
     }
   });
+  window.addEventListener('beforeprint', function () {
+    if (!state.printPaginated) paginateAll();
+  });
 
-  /* ── Full Rebuild Pipeline (Format or Chapter-Start Change) ── */
+  /* ── Full Rebuild Pipeline (Format or Chapter-Start Change on PC/Tablet) ── */
   function rebuildBook(message) {
     state.termReturn = null;
     clearTermHighlights();
@@ -6794,7 +8453,6 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     overlayMsg.textContent = message || '판형에 맞춰 실제 쪽을 나누는 중입니다…';
     overlay.classList.remove('hidden');
 
-    // Remember current chapter to preserve approximate reading position across format switches
     let curChapterId = null;
     for (let i = state.chapterStartPages.length - 1; i >= 0; i--) {
       if (state.chapterStartPages[i].pageIdx <= state.pageIdx) {
@@ -6819,37 +8477,57 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   }
 
   /* ── Diagnostics Modal Content ── */
+  const FX_LABELS = {
+    none: '1. 효과 없음 (즉시 전환)',
+    slide: '2. 옆으로 밀기 (슬라이드 · 기본)',
+    fold3d: '3. 종이가 접히듯 3D 회전',
+    curl: '4. 모서리 말림 (Page Curl · page-flip v2.0.7 MIT)'
+  };
+
   function openDiagnostics() {
+    if (!state.printPaginated) paginateAll();
     const cfg = FORMAT_CONFIG[state.format];
-    let splitHtml = '<p style="margin:4px 0; color:var(--forest);"><strong>없음</strong> — 현재 판형에서 쪽 경계에 걸쳐 나뉜 표가 없습니다.</p>';
-    if (state.splitTables.length > 0) {
-      splitHtml = '<table class="diag-table"><thead><tr><th>장</th><th>표 위치</th><th>쪽 범위 (머리행 반복)</th></tr></thead><tbody>';
-      state.splitTables.forEach(function (st) {
-        splitHtml += '<tr><td>' + escapeHtml(st.chapter) + '</td><td>' + escapeHtml(st.tableLabel) + '</td><td>' + st.startPage + '쪽 → ' + st.endPage + '쪽</td></tr>';
+    const activeSplits = state.isMobileMode ? state.mobSplitTables : state.splitTables;
+    let splitHtml = '<p style="margin:4px 0; color:var(--forest);"><strong>없음</strong> — 현재 모드에서 쪽 경계에 걸쳐 나뉜 표가 없습니다.</p>';
+    if (activeSplits.length > 0) {
+      splitHtml = '<table class="diag-table"><thead><tr><th>장</th><th>표 위치</th><th>범위 (머리행 반복)</th></tr></thead><tbody>';
+      activeSplits.forEach(function (st) {
+        const u = state.isMobileMode ? '화면' : '쪽';
+        splitHtml += '<tr><td>' + escapeHtml(st.chapter) + '</td><td>' + escapeHtml(st.tableLabel) + '</td><td>' + st.startPage + u + ' → ' + st.endPage + u + '</td></tr>';
       });
       splitHtml += '</tbody></table>';
     }
 
     diagContent.innerHTML =
       '<table class="diag-table">' +
-        '<tr><th>현재 판형</th><td><strong>' + cfg.label + '</strong> (여백 ' + cfg.margins + ')</td></tr>' +
+        '<tr><th>현재 보기 모드</th><td><strong>' + (state.isMobileMode ? '휴대폰 읽기 모드 (1:1 네이티브 리플로우 · ' + state.mobFontSize + 'px)' : 'PC·태블릿 판형 모드 (' + cfg.label + ')') + '</strong></td></tr>' +
+        '<tr><th>인쇄·PDF 판형</th><td><strong>' + cfg.label + '</strong> (여백 ' + cfg.margins + ') · 총 <strong>' + state.masterPages.length + '쪽</strong> (화면 쪽 = PDF 쪽)</td></tr>' +
+        (state.mobPages.length > 0 ? '<tr><th>휴대폰 화면 총 쪽수</th><td><strong>' + state.mobPages.length + '화면</strong> (' + state.mobStyle.replace('mob-style-', '시안 ') + ' · ' + state.mobFontSize + 'px)</td></tr>' : '') +
         '<tr><th>글꼴·크기 사양</th><td>' + cfg.bodySpec + '</td></tr>' +
-        '<tr><th>현재 판형 총 쪽수</th><td><strong>' + state.masterPages.length + '쪽</strong> (화면 쪽 = PDF 쪽)</td></tr>' +
-        '<tr><th>장 시작 방식</th><td>' + (state.chapterStart === 'odd' ? '항상 오른쪽(홀수) 쪽 시작 (짝수 빈 쪽 삽입)' : '바로 다음 쪽에서 시작 (빈 쪽 없음)') + '</td></tr>' +
+        '<tr><th>장 시작 방식 (인쇄·PC)</th><td>' + (state.chapterStart === 'odd' ? '항상 오른쪽(홀수) 쪽 시작 (짝수 빈 쪽 삽입)' : '바로 다음 쪽에서 시작 (빈 쪽 없음)') + '</td></tr>' +
         '<tr><th><code>@page</code> PDF 규칙</th><td><code>@page { size: ' + cfg.pageSizeCss + '; margin: 0; }</code></td></tr>' +
-        '<tr><th>책장 넘김 효과</th><td>4번 모서리 말림 (Page Curl) · 라이브러리: <code>page-flip</code> <strong>v2.0.7</strong> (MIT 라이선스)' + (state.stAvailable ? ' [로드됨]' : ' [오프라인 폴백]') + '</td></tr>' +
-        '<tr><th>쪽 나누기 엔진</th><td>내장 물리 치수 DOM Paginator (외부 의존성 없음 · 오프라인 100% 동작 · 긴 표 <code>thead</code> 자동 반복)</td></tr>' +
-        '<tr><th>차트 이미지 내장</th><td><strong>' + countEmbeddedCharts() + ' / ' + EXPECTED_CHARTS.length + '장</strong> ' + (countEmbeddedCharts() >= EXPECTED_CHARTS.length ? '(단일 파일 완성 ✓ — 어디로 옮겨도 깨지지 않음)' : '(외부 img 폴더 참조 중 — 상단 단일 파일 저장으로 내장 가능)') + '</td></tr>' +
-        '<tr><th>동작 줄이기 설정</th><td>' + (prefersReduced ? '감지됨 (기본 꺼짐)' : '미설정 (기본 켜짐)') + '</td></tr>' +
+        '<tr><th>책장 넘김 효과 (4종 선택)</th><td><strong>' + (FX_LABELS[state.turnEffect] || state.turnEffect) + '</strong>' + (state.turnEffect === 'curl' ? (state.stAvailable ? ' [StPageFlip 로드됨]' : ' [오프라인 폴백]') : '') + '</td></tr>' +
+        '<tr><th>쪽 나누기 엔진</th><td>내장 물리 치수 + 모바일 리플로우 DOM Paginator (외부 의존성 없음 · 긴 표 <code>thead</code> 반복)</td></tr>' +
+        '<tr><th>차트 이미지 내장</th><td><strong>' + countEmbeddedCharts() + ' / ' + EXPECTED_CHARTS.length + '장</strong> ' + (countEmbeddedCharts() >= EXPECTED_CHARTS.length ? '(단일 파일 완성 ✓)' : '(외부 img 폴더 참조 중)') + '</td></tr>' +
+        '<tr><th>동작 줄이기 설정</th><td>' + (prefersReduced ? '감지됨 (최초 기본: 효과 없음)' : '미설정 (최초 기본: 2번 옆으로 밀기)') + '</td></tr>' +
       '</table>' +
-      '<h4 style="margin:10px 0 4px; color:var(--forest-dark);">현재 판형에서 쪽 경계에 나뉜 표 목록 (' + state.splitTables.length + '건)</h4>' +
-      splitHtml +
-      '<p style="margin:10px 0 0; font-size:11.5px; color:var(--ink-sub);">* 상단 판형 메뉴에서 신국판·크라운판·A4를 전환한 뒤 이 창을 다시 열면 각 판형의 실제 총 쪽수와 나뉜 표 목록을 바로 확인할 수 있습니다.</p>';
+      '<h4 style="margin:10px 0 4px; color:var(--forest-dark);">쪽 경계에 나뉜 표 목록 (' + activeSplits.length + '건)</h4>' +
+      splitHtml;
 
     diagModal.classList.add('open');
   }
 
-  /* ── Toolbar & Control Event Wiring ── */
+  /* ── Shared Turn Effect Setter (Desktop + Mobile Synced & Persisted!) ── */
+  function setTurnEffect(fx) {
+    if (VALID_EFFECTS.indexOf(fx) === -1) return;
+    state.turnEffect = fx;
+    savePref('turnEffect', fx);
+    turnEffectSel.value = fx;
+    mobFxSel.value = fx;
+    renderActiveView();
+  }
+
+  /* ── Toolbar & Control Event Wiring (PC/Tablet) ── */
   btnMobileMenu.addEventListener('click', function () {
     const open = toolbar.classList.toggle('menu-open');
     btnMobileMenu.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -6887,10 +8565,8 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     rebuildBook('장 시작 방식에 맞춰 쪽을 다시 나누는 중…');
   });
 
-  btnCurlToggle.addEventListener('click', function () {
-    state.curlEnabled = !state.curlEnabled;
-    savePref('curlEnabled', state.curlEnabled ? '1' : '0');
-    renderActiveView();
+  turnEffectSel.addEventListener('change', function () {
+    setTurnEffect(turnEffectSel.value);
   });
 
   btnGuides.addEventListener('click', function () {
@@ -6920,9 +8596,113 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     if (e.target === diagModal) diagModal.classList.remove('open');
   });
 
-  document.getElementById('btn-print').addEventListener('click', function () {
+  function triggerPrintPdf() {
+    if (!state.printPaginated) {
+      overlayMsg.textContent = 'PDF 인쇄 판형을 준비하는 중입니다…';
+      overlay.classList.remove('hidden');
+      requestAnimationFrame(function () {
+        setTimeout(function () {
+          paginateAll();
+          overlay.classList.add('hidden');
+          window.print();
+        }, 25);
+      });
+      return;
+    }
     window.print();
+  }
+  document.getElementById('btn-print').addEventListener('click', triggerPrintPdf);
+
+  /* ── Mobile Reading Mode Control Event Wiring ── */
+  mobChapterNav.addEventListener('change', function () {
+    state.termReturn = null;
+    clearTermHighlights();
+    termReturnPill.classList.remove('show');
+    mobNavigateTo(parseInt(mobChapterNav.value, 10), { instant: true });
+    closeMobDrawer();
   });
+
+  mobBtnSettings.addEventListener('click', function () {
+    clearTimeout(mobAutoHideTimer);
+    const open = mobDrawer.classList.toggle('open');
+    mobBtnSettings.setAttribute('aria-expanded', open ? 'true' : 'false');
+    mobBtnSettings.textContent = open ? '닫기 ▴' : '설정 ▾';
+  });
+
+  mobStyleSel.addEventListener('change', function () {
+    state.mobStyle = mobStyleSel.value;
+    state.mobFontSize = MOB_STYLE_DEFAULTS[state.mobStyle] || 17;
+    savePref('mobStyle', state.mobStyle);
+    savePref('mobFontSize', state.mobFontSize);
+    rebuildMobileReflow('선택한 스타일로 화면을 다시 나누는 중…');
+  });
+
+  mobFxSel.addEventListener('change', function () {
+    setTurnEffect(mobFxSel.value);
+  });
+
+  document.getElementById('mob-font-dec').addEventListener('click', function () {
+    if (state.mobFontSize <= 14) return;
+    state.mobFontSize--;
+    savePref('mobFontSize', state.mobFontSize);
+    rebuildMobileReflow('글자 크기(' + state.mobFontSize + 'px)에 맞춰 쪽을 다시 나누는 중…');
+  });
+  document.getElementById('mob-font-inc').addEventListener('click', function () {
+    if (state.mobFontSize >= 22) return;
+    state.mobFontSize++;
+    savePref('mobFontSize', state.mobFontSize);
+    rebuildMobileReflow('글자 크기(' + state.mobFontSize + 'px)에 맞춰 쪽을 다시 나누는 중…');
+  });
+
+  document.getElementById('mob-prev').addEventListener('click', mobFlipPrev);
+  document.getElementById('mob-next').addEventListener('click', mobFlipNext);
+  document.getElementById('mob-btn-diag').addEventListener('click', function () {
+    closeMobDrawer();
+    openDiagnostics();
+  });
+  document.getElementById('mob-btn-print').addEventListener('click', function () {
+    closeMobDrawer();
+    triggerPrintPdf();
+  });
+
+  // Mobile center tap hides/shows floating bars; left/right edge tap turns screen
+  mobStage.addEventListener('click', function (e) {
+    if (e.target.closest('[data-goto-page], .term-ref, .term-target-active, .term-back-badge, figure.fig-box, .table-wrap, a, button, select')) {
+      return;
+    }
+    const rect = mobStage.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / rect.width;
+    if (relX < 0.22) mobFlipPrev();
+    else if (relX > 0.78) mobFlipNext();
+    else {
+      clearTimeout(mobAutoHideTimer);
+      state.mobBarsHidden = !state.mobBarsHidden;
+      closeMobDrawer();
+      syncMobChrome();
+    }
+  });
+
+  // Mobile horizontal swipe (yields cleanly to horizontal scroll inside .table-wrap!)
+  let mTouchX = 0, mTouchY = 0, mTouchActive = false;
+  mobStage.addEventListener('touchstart', function (e) {
+    if (e.target.closest('.table-wrap') || (state.turnEffect === 'curl' && state.mobStFlip)) return;
+    const t = e.changedTouches[0];
+    mTouchX = t.clientX;
+    mTouchY = t.clientY;
+    mTouchActive = true;
+  }, { passive: true });
+  mobStage.addEventListener('touchend', function (e) {
+    if (!mTouchActive) return;
+    mTouchActive = false;
+    if (state.turnEffect === 'curl' && state.mobStFlip) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - mTouchX;
+    const dy = t.clientY - mTouchY;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      if (dx < 0) mobFlipNext();
+      else mobFlipPrev();
+    }
+  }, { passive: true });
 
   // Standalone Single-File Exporter (Embeds all 30 PNG charts as Base64 Data URIs via browser FileReader)
   const btnExportSingle = document.getElementById('btn-export-single');
@@ -6986,7 +8766,10 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         docClone.removeAttribute('style');
         const cloneBody = docClone.querySelector('body');
         if (cloneBody) cloneBody.className = 'fmt-' + state.format;
-        const clearIds = ['book-root', 'reader-book', 'st-flip-host', 'chapter-nav', 'diag-content', 'term-return-pill'];
+        const clearIds = [
+          'book-root', 'reader-book', 'st-flip-host', 'chapter-nav', 'diag-content',
+          'term-return-pill', 'mob-cur-layer', 'mob-st-host', 'mob-chapter-nav'
+        ];
         clearIds.forEach(function (cid) {
           const node = docClone.querySelector('#' + cid);
           if (node) {
@@ -7000,6 +8783,18 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         if (cRb) cRb.className = 'reader-book';
         const cSt = docClone.querySelector('#st-flip-host');
         if (cSt) cSt.className = '';
+        const cMobSt = docClone.querySelector('#mob-st-host');
+        if (cMobSt) cMobSt.className = '';
+        const cMob = docClone.querySelector('#mobile-reader');
+        if (cMob) { cMob.className = 'mobile-reader mob-style-1'; cMob.removeAttribute('style'); }
+        const cMobDr = docClone.querySelector('#mob-drawer');
+        if (cMobDr) cMobDr.classList.remove('open');
+        const cLb = docClone.querySelector('#chart-lightbox');
+        if (cLb) cLb.classList.remove('open');
+        const cLbImg = docClone.querySelector('#lb-img');
+        if (cLbImg) { cLbImg.removeAttribute('src'); cLbImg.removeAttribute('style'); }
+        const cLbCap = docClone.querySelector('#lb-cap');
+        if (cLbCap) cLbCap.textContent = '';
         docClone.querySelectorAll('.page-measure-host').forEach(function (n) { n.remove(); });
         const cOverlay = docClone.querySelector('#paginate-overlay');
         if (cOverlay) cOverlay.classList.remove('hidden');
@@ -7033,7 +8828,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     });
   }
 
-  // Reader bottom navigation controls
+  // Reader bottom navigation controls (PC/Tablet)
   document.getElementById('btn-rd-first').addEventListener('click', function () { navigateToPage(0); });
   document.getElementById('btn-rd-prev').addEventListener('click', flipPrev);
   document.getElementById('btn-rd-next').addEventListener('click', flipNext);
@@ -7054,9 +8849,13 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   chkRemember.addEventListener('change', function () {
     savePref('remember', chkRemember.checked ? '1' : '0');
     if (!chkRemember.checked) {
-      try { localStorage.removeItem(STORE_PREFIX + 'lastPage'); } catch (_) {}
+      try {
+        localStorage.removeItem(STORE_PREFIX + 'lastPage');
+        localStorage.removeItem(STORE_PREFIX + 'mobLastPage');
+      } catch (_) {}
     } else {
       savePref('lastPage', state.pageIdx);
+      savePref('mobLastPage', state.mobPageIdx);
     }
   });
 
@@ -7064,20 +8863,21 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   window.addEventListener('keydown', function (e) {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
     if (e.key === 'Escape') {
+      if (chartLightbox.classList.contains('open')) { closeChartLightbox(); return; }
       if (diagModal.classList.contains('open')) { diagModal.classList.remove('open'); return; }
       if (state.termReturn) { returnFromTerm(false); return; }
     }
-    if (getEffectiveViewMode() === 'scroll') return;
+    if (!state.isMobileMode && getEffectiveViewMode() === 'scroll') return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); flipNext(); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); flipPrev(); }
     else if (e.key === 'Home') { e.preventDefault(); navigateToPage(0); }
-    else if (e.key === 'End') { e.preventDefault(); navigateToPage(state.masterPages.length - 1); }
+    else if (e.key === 'End') { e.preventDefault(); navigateToPage((state.isMobileMode ? state.mobPages.length : state.masterPages.length) - 1); }
   });
 
-  // Touch swipe navigation (active when StPageFlip native curl is not handling gestures)
+  // PC/Tablet touch swipe navigation
   let touchX = 0, touchY = 0, touchActive = false;
   readerViewport.addEventListener('touchstart', function (e) {
-    if (state.curlEnabled && state.stFlip) return;
+    if (state.turnEffect === 'curl' && state.stFlip) return;
     const t = e.changedTouches[0];
     touchX = t.clientX;
     touchY = t.clientY;
@@ -7086,7 +8886,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   readerViewport.addEventListener('touchend', function (e) {
     if (!touchActive) return;
     touchActive = false;
-    if (state.curlEnabled && state.stFlip) return;
+    if (state.turnEffect === 'curl' && state.stFlip) return;
     const t = e.changedTouches[0];
     const dx = t.clientX - touchX;
     const dy = t.clientY - touchY;
@@ -7096,10 +8896,10 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     }
   }, { passive: true });
 
-  // Scroll mode: track current visible page for 이어 보기 & chapter-nav sync
+  // Scroll mode: track current visible page
   let scrollTrackTimer = null;
   window.addEventListener('scroll', function () {
-    if (getEffectiveViewMode() !== 'scroll') return;
+    if (state.isMobileMode || getEffectiveViewMode() !== 'scroll') return;
     clearTimeout(scrollTrackTimer);
     scrollTrackTimer = setTimeout(function () {
       const midY = window.innerHeight * 0.35;
@@ -7114,22 +8914,40 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     }, 120);
   }, { passive: true });
 
-  // Responsive Orientation / Resize Adaptation (Phone 1-Page ↔ Tablet Landscape 2-Page!)
+  // Responsive Viewport / Orientation Adaptation (<600px Mobile Reflow ↔ Tablet/PC Print Layout!)
   let resizeTimer = null;
   function handleViewportChange() {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
+      const nowMobile = window.innerWidth < 600;
+      const modeChanged = nowMobile !== state.isMobileMode;
+      state.isMobileMode = nowMobile;
+      if (modeChanged) {
+        state.termReturn = null;
+        clearTermHighlights();
+        termReturnPill.classList.remove('show');
+      }
+
+      if (nowMobile) {
+        if (modeChanged || Math.abs(window.innerWidth - state.mobLastWidth) > 20) {
+          rebuildMobileReflow('화면 크기에 맞춰 다시 쪽을 나누는 중입니다…');
+        }
+        return;
+      }
+
+      if (modeChanged && !state.printPaginated) {
+        paginateAll();
+      }
       if (state.viewMode !== 'scroll') {
         const ideal = detectIdealBookMode();
         if (!state.viewPinned) {
           state.viewMode = ideal;
         } else if (window.innerWidth >= 768 && window.innerWidth <= 1280) {
-          // On tablets, automatically follow landscape(2-page) / portrait(1-page) rotation smoothly!
           state.viewMode = ideal;
         }
-        renderActiveView();
       }
-    }, 160);
+      renderActiveView();
+    }, 180);
   }
   window.addEventListener('resize', handleViewportChange);
   window.addEventListener('orientationchange', handleViewportChange);
@@ -7137,10 +8955,15 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   /* ── Boot Sequence: Wait for Web Fonts + Images -> Paginate -> Mount Reader ── */
   function boot() {
     applyFormatClasses();
+    state.isMobileMode = window.innerWidth < 600;
     const fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
     Promise.all([fontsReady, preloadAllBookImages()]).then(function () {
       state.stAvailable = Boolean(window.St && window.St.PageFlip);
-      paginateAll();
+      if (state.isMobileMode) {
+        paginateMobileReflow(null);
+      } else {
+        paginateAll();
+      }
       renderActiveView();
       overlay.classList.add('hidden');
     });
