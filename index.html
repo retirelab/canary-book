@@ -5637,7 +5637,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     if (hit && typeof hit === 'string' && hit.indexOf('base64,') !== -1) {
       return hit.replace(/^data:[^;]*;base64,/, 'data:image/png;base64,');
     }
-    if (clean.startsWith('img/')) return '../' + clean;
+    if (clean.startsWith('img/')) return clean;
     return clean;
   }
 
