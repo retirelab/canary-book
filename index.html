@@ -1453,6 +1453,87 @@
     background: rgba(250, 204, 21, 0.28);
     color: var(--forest-dark);
   }
+  /* Interactive Asset Ticker Chip Links (Option F + D · Screen Only · Hidden in Print & when Switch OFF!) */
+  .ticker-ref {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    font-weight: 600;
+    line-height: 1.24;
+    color: #1E3E33;
+    background: #EFE9DC;
+    border: 1px solid #D2C7B4;
+    border-radius: 3.5px;
+    padding: 0 4px;
+    margin: 0 0.5px;
+    vertical-align: baseline;
+    cursor: pointer;
+    transition: background 0.14s, border-color 0.14s, color 0.14s;
+  }
+  .ticker-ref:hover {
+    background: #E5DAC6;
+    border-color: var(--canary);
+    color: var(--forest-dark);
+  }
+  body.tickers-off .ticker-ref:not(.glossary-toc-tk) {
+    display: inline;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    color: inherit;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+    cursor: inherit;
+  }
+  body.tickers-off .ticker-ref:not(.glossary-toc-tk):hover {
+    background: transparent;
+    border-color: transparent;
+    color: inherit;
+  }
+  .strat-ref {
+    color: var(--forest);
+    border-bottom: 1pt solid rgba(31, 75, 60, 0.45);
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 2px;
+    padding: 0 1px;
+    transition: background 0.14s, color 0.14s;
+  }
+  .strat-ref:hover {
+    background: rgba(31, 75, 60, 0.12);
+    color: var(--forest-dark);
+  }
+  .glossary-cover-badge {
+    display: inline-block;
+    padding: 1.4mm 4.5mm;
+    border: 1px solid rgba(234, 179, 8, 0.65);
+    border-radius: 99px;
+    color: #FDE047;
+    font-family: var(--font-sans);
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin-bottom: 5mm;
+  }
+  .pill-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 99px;
+    background: rgba(250, 204, 21, 0.22);
+    border: 1px solid rgba(250, 204, 21, 0.65);
+    color: #FDE047;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+  }
   .term-target-active {
     background: rgba(250, 204, 21, 0.24) !important;
     outline: 1.2pt solid var(--canary-bright);
@@ -1906,6 +1987,30 @@
     color: var(--m-pos);
     border-bottom: 1.5px dotted var(--m-gold-bar);
   }
+  .mob-body .ticker-ref {
+    font-size: 0.85em;
+    padding: 0.5px 5px;
+    border-radius: 4px;
+  }
+  body:not(.tickers-off) .mobile-reader.mob-style-4 .mob-body .ticker-ref,
+  .mobile-reader.mob-style-4 .mob-body .ticker-ref.glossary-toc-tk {
+    color: #D8EDE4;
+    background: #22302B;
+    border-color: #394E46;
+  }
+  body:not(.tickers-off) .mobile-reader.mob-style-4 .mob-body .ticker-ref:hover,
+  .mobile-reader.mob-style-4 .mob-body .ticker-ref.glossary-toc-tk:hover {
+    background: #2C3E37;
+    border-color: var(--m-gold);
+  }
+  .mob-body .strat-ref {
+    color: var(--m-pos);
+    border-bottom: 1.5px solid rgba(31, 75, 60, 0.48);
+  }
+  .mobile-reader.mob-style-4 .mob-body .strat-ref {
+    color: #6EE7B7;
+    border-bottom-color: rgba(110, 231, 183, 0.55);
+  }
   .mob-body .toc-block ul { font-size: 15.5px; line-height: 1.72; }
   .mob-body .toc-block ul ul { font-size: 15px; color: var(--m-sub); }
   .mob-body .toc-block strong { color: var(--m-gold); }
@@ -2131,11 +2236,20 @@
     .chart-lightbox {
       display: none !important;
     }
-    .term-ref {
+    .term-ref,
+    .ticker-ref,
+    .strat-ref {
+      display: inline !important;
+      font-family: inherit !important;
+      font-size: inherit !important;
+      font-weight: inherit !important;
+      line-height: inherit !important;
       color: inherit !important;
+      border: none !important;
       border-bottom: none !important;
       background: transparent !important;
       padding: 0 !important;
+      margin: 0 !important;
       cursor: default !important;
     }
     .term-target-active {
@@ -2227,6 +2341,7 @@
       <button type="button" id="btn-view-spread" data-view="spread">두 쪽 펼침</button>
     </div>
     <button type="button" id="btn-reading-mode" title="휴대폰·세로 전용 읽기 모드로 전환">읽기 모드</button>
+    <button type="button" id="btn-ticker-toggle" class="on" title="본문 자산 티커 칩 링크 켜기/끄기">티커 링크: 켬</button>
     <select id="print-size" aria-label="판형 선택">
       <option value="shinguk">판형: 신국판 152×225mm</option>
       <option value="crown">판형: 크라운판 176×248mm</option>
@@ -2307,7 +2422,10 @@
         </select>
       </div>
       <div class="mob-row">
+        <button type="button" class="mob-btn on" id="mob-btn-ticker-toggle" style="flex:1;">티커 링크: 켬</button>
         <button type="button" class="mob-btn" id="mob-btn-print-view" style="flex:1;">판형 보기</button>
+      </div>
+      <div class="mob-row">
         <button type="button" class="mob-btn" id="mob-btn-diag" style="flex:1;">사양·쪽 정보</button>
         <button type="button" class="mob-btn on" id="mob-btn-print" style="flex:1;">PDF 저장 / 인쇄</button>
       </div>
@@ -2384,6 +2502,7 @@
   - 채권: Novell
 - **3부 흔들릴 때 펼쳐 보는 장**
 - **부록** A. 점수 사전 · B. 점수 계산식 · C. 부등호 한눈에 · D. 상장 전 대체 연결 · E. 검증 기록 · F. 역사적 상관계수 · 출처
+- **별책 · 자산 티커 사전** 카나리 앱 15개 전략에 나오는 ETF 28종과 상장 전 대체 자산 6종
 
 <p class="note">각 전략 장에는 그 전략이 쓰는 점수와 개념을 처음부터 다시 설명한다. 어느 장을 먼저 펼쳐도 그 장만 읽으면 이해할 수 있게 하려는 것이다. 여러 장에 같은 설명이 반복되는 것은 의도한 것이다.</p>
 
@@ -4960,7 +5079,7 @@ RAA는 평소 공격 모드에서 QQQ·VBR(미국 소형 가치주)·GLD·IEF·T
 
 RAA의 중·장기 국채 방어가 극적으로 작동한 해는 2008년이었다. 2008년 2월·4월과 6월~12월(신호월 2008-01·2008-03·2008-05~2008-11)에 IEF 50%·TLT 50%로 방어하면서, 금리 하락에 힘입어 채권 가격이 크게 올랐다. 그 결과 SPY가 -36.8% 폭락하는 동안 RAA는 +24.6%를 기록해 SPY를 +61.5%p 앞섰다. 가장 좋았던 해는 2010년(+26.1%, SPY +15.1%)으로, 1월과 6월~7월에 IEF·TLT 방어, 2월~5월과 8월~12월은 공격(다섯 자산 각 20%)을 오가며 높은 수익을 냈다.
 
-반대로 2020년 가을부터 2025년 가을까지는 RAA의 가장 긴 시련기였다. 2020-09-02 고점에서 시작된 가장 깊었던 낙폭 1위(-25.10%)가 2022-10-20 바닥을 지나 2025-09-30에야 회복되며 무려 60개월을 끌었다. 2021년은 SPY보다 가장 많이 뒤처진 해(-1.8% vs SPY +28.7%, 차이 -30.5%p)였다. 2021년 2월~5월(신호월 2021-01~2021-04)에 실업률이 1년 전보다 높은 데다 카나리아(VWO·BND) 조건까지 나빠지면서 IEF 50%·TLT 50% 방어에 들어갔고, 주식 상승장을 놓친 데다 채권도 약세를 보였다.
+반대로 2020년 가을부터 2025년 가을까지는 RAA의 가장 긴 시련기였다. 2020-09-02 고점에서 시작된 가장 깊었던 낙폭 1위(-25.10%)가 2022-10-20 바닥을 지나 2025-09-30에야 회복되며 무려 60개월을 끌었다. 2021년은 SPY보다 가장 많이 뒤처진 해(-1.8% vs SPY +28.7%, 차이 -30.5%p)였다. 2021년 2월~5월(신호월 2021-01~2021-04)에 실업률이 1년 전보다 높은 데다 카나리아(VWO·BND) 조건까지 나빠지면서 IEF 50%·TLT 50% 방어에 들어갔고, 주식 상승장을 놓쳤고 채권도 약세를 보였다.
 
 가장 나빴던 해는 2022년(-18.1%, SPY -18.2%)이었다. 2022년 1월부터 12월(신호월 2021-12~2022-11) 내내 공격 모드(QQQ·VBR·GLD·IEF·TLT 각 20%)를 유지했는데, 주식과 채권이 함께 떨어지면서 SPY와 거의 같은 폭으로 하락했다. 2018년(SPY -4.6% → -2.4%)에도 12달 모두 공격 모드로 버티며 소폭 손실을 봤다.
 
@@ -5666,6 +5785,366 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
 원전 교차 확인은 공개 요약과 저자 측 글을 기준으로 했다. 논문 PDF 본문의 수치(연수익률·최대 낙폭 그림)는 옮기지 않았다.
 
 </div>
+
+<div class="chapter glossary" markdown="1">
+
+# 별책 부록 · 자산 티커 사전
+
+<p class="kicker">카나리 앱 15개 전략에 나오는 ETF 28종과 상장 전 대체 자산 6종</p>
+
+### 사전 차례
+
+- **1. 미국 주식 (5):** SPY · QQQ · IWM · VTV · VBR
+- **2. 해외·신흥 주식 (8):** EFA · IEFA · VEA · VGK · EWJ · SCZ · IEMG · VWO
+- **3. 리츠·원자재·금 (4):** VNQ · REM · PDBC · GLD
+- **4. 채권·단기국채 (11):** BIL · SHY · IEF · TLT · TIP · AGG · BND · LQD · HYG · BNDX · EMB
+- **5. 상장 전 대체에만 쓴 자산 (6):** EEM · DBC · VFITX · VUSTX · VWEHX · VBMFX
+
+### 이 사전을 읽는 법
+
+- **티커(Ticker):** 거래소에서 종목을 짧게 부르는 영문 약호다. 이 책에서는 `SPY`, `IEF`, `BIL`처럼 대문자 기호로 적는다.
+- **ETF(상장지수펀드):** 여러 주식이나 채권, 원자재 등을 한 바구니에 담아 주식처럼 거래소에서 사고팔 수 있게 만든 펀드다.
+- **자료 기준과 출처:** 운용사, 담는 지수·자산, 상장일은 각 운용사 공식 상품 페이지에서 확인했다(확인 주소와 날짜는 자체 점검표 참고). 총보수, 운용 규모, 분배율, 현재 가격, 편입 종목 수처럼 수시로 바뀌는 숫자는 넣지 않았다. `이 책에서`, `상장 전 대체`, `비슷하게 움직인 자산`(공통 기간 2014-08~2026-10 월간 수익률 상관계수)은 이 책의 백테스트 원자료와 정의서 기준을 그대로 옮겼다.
+
+### 1. 미국 주식 (5)
+
+## SPY · SPDR S&P 500 ETF Trust
+
+- **한 줄:** 미국 대형주 대표 지수인 S&P 500을 그대로 따라가는 ETF다.
+- **운용사:** State Street Investment Management (옛 SSGA · SPDR)
+- **담는 것:** S&P 500 Index (미국 대형 상장주)
+- **상장일:** 1993-01-22
+- **이 책에서:** 오리지널 듀얼모멘텀(비교 대상(공격)) · 변형 듀얼모멘텀(주식 후보) · 가속 듀얼모멘텀(공격 후보) · 종합 듀얼모멘텀(후보 4개) · GTAA(자산 5개(각 20% 칸)) · PAA(공격 후보 12개) · VAA(공격 후보 4개) · DAA(공격 6개(고정)) · BAA 공격형(공격 후보 4개 · 카나리아 4개) · BAA 중도형(공격 후보 12개 · 카나리아 4개) · HAA(공격 후보 8개) · NLX HAA(공격(고정 비중)) · LAA(시장 판단용)
+- **상장 전 대체:** 없음
+- **비슷하게 움직인 자산:** QQQ 0.91 · VTV 0.90 · IWM 0.86
+
+## QQQ · Invesco QQQ Trust, Series 1
+
+- **한 줄:** 나스닥 거래소에 상장된 비금융 대형주 지수(Nasdaq-100)를 따르는 ETF다.
+- **운용사:** Invesco
+- **담는 것:** Nasdaq-100 Index (나스닥 상장 비금융 대형주)
+- **상장일:** 1999-03-10
+- **이 책에서:** PAA(공격 후보 12개) · DAA(공격 6개(고정)) · BAA 공격형(공격 후보 4개) · BAA 중도형(공격 후보 12개) · LAA(바뀌는 25%) · RAA(공격 5개(각 20%))
+- **상장 전 대체:** 없음
+- **비슷하게 움직인 자산:** SPY 0.91 · VEA 0.73 · SCZ 0.72
+
+## IWM · iShares Russell 2000 ETF
+
+- **한 줄:** 미국 소형주 대표 지수인 Russell 2000을 따르는 ETF다.
+- **운용사:** iShares (BlackRock)
+- **담는 것:** Russell 2000 Index (미국 소형 상장주)
+- **상장일:** 2000-05-22
+- **이 책에서:** PAA(공격 후보 12개) · DAA(공격 6개(고정)) · BAA 중도형(공격 후보 12개) · HAA(공격 후보 8개)
+- **상장 전 대체:** 없음
+- **비슷하게 움직인 자산:** VBR 0.96 · VTV 0.86 · SPY 0.86
+
+## VTV · Vanguard Morningstar Value ETF
+
+- **한 줄:** 미국 대형주 가운데 가치주 성격의 종목을 골라 담는 ETF다.
+- **운용사:** Vanguard
+- **담는 것:** Morningstar US Large Cap Value Index (미국 대형 가치주). 2026년 7월 전 이름은 CRSP US Large Cap Value Index. Morningstar가 CRSP를 사들이면서 이름만 바뀌었고 계산 방법은 같다.
+- **상장일:** 2004-01-26
+- **이 책에서:** LAA(고정 75%)
+- **상장 전 대체:** 없음
+- **비슷하게 움직인 자산:** VBR 0.93 · SPY 0.90 · IWM 0.86
+- **헷갈리기 쉬운 짝:** VTV와 VBR은 둘 다 Vanguard의 미국 가치주 ETF지만 기업 규모가 다르다. VTV는 대형 가치주, VBR은 소형 가치주를 담는다.
+
+## VBR · Vanguard Morningstar Small-Cap Value ETF
+
+- **한 줄:** 미국 소형주 가운데 가치주 성격의 종목을 골라 담는 ETF다.
+- **운용사:** Vanguard
+- **담는 것:** Morningstar US Small Cap Value Index (미국 소형 가치주). 2026년 7월 전 이름은 CRSP US Small Cap Value Index. Morningstar가 CRSP를 사들이면서 이름만 바뀌었고 계산 방법은 같다.
+- **상장일:** 2004-01-26
+- **이 책에서:** RAA(공격 5개(각 20%))
+- **상장 전 대체:** 없음
+- **비슷하게 움직인 자산:** IWM 0.96 · VTV 0.93 · SPY 0.85
+- **헷갈리기 쉬운 짝:** VTV는 미국 대형 가치주, VBR은 미국 소형 가치주다.
+
+### 2. 해외·신흥 주식 (8)
+
+## EFA · iShares MSCI EAFE ETF
+
+- **한 줄:** 미국과 캐나다를 제외한 유럽·호주·극동 선진국 대형·중형주에 투자하는 ETF다.
+- **운용사:** iShares (BlackRock)
+- **담는 것:** MSCI EAFE Index (미국·캐나다 제외 선진국 대형·중형주)
+- **상장일:** 2001-08-14
+- **이 책에서:** 오리지널 듀얼모멘텀(비교 대상(공격)) · 변형 듀얼모멘텀(주식 후보)
+- **상장 전 대체:** 없음. IEFA의 2001-08-27~2012-10-23 구간 대체로도 씀.
+- **비슷하게 움직인 자산:** IEFA 1.00 · VEA 0.99 · VGK 0.98
+- **헷갈리기 쉬운 짝:** EFA는 선진국(미국·캐나다 제외) 대형·중형주, IEFA는 같은 지역에 소형주까지 포함한 Core 판, VEA는 캐나다까지 포함한 미국 제외 선진국 전체(FTSE 기준)다.
+
+## IEFA · iShares Core MSCI EAFE ETF
+
+- **한 줄:** 미국과 캐나다를 제외한 선진국의 대형·중형·소형주를 폭넓게 담는 ETF다.
+- **운용사:** iShares (BlackRock)
+- **담는 것:** MSCI EAFE IMI Index (미국·캐나다 제외 선진국 대형·중형·소형주)
+- **상장일:** 2012-10-18
+- **이 책에서:** GTAA(자산 5개(각 20% 칸)) · VAA(공격 후보 4개) · HAA(공격 후보 8개)
+- **상장 전 대체:** 2001-08-27~2012-10-23은 EFA로 계산. 대체 끝날이 상장일(2012-10-18)과 며칠 다른 이유는 백테스트 가격 자료가 이어지는 날 기준이기 때문이다.
+- **비슷하게 움직인 자산:** EFA 1.00 · VEA 0.99 · VGK 0.98
+- **헷갈리기 쉬운 짝:** EFA는 대형·중형주 중심이고 IEFA는 소형주까지 포함한 IMI 지수를 따른다. VEA는 Vanguard의 미국 제외 선진국 전체 ETF로 캐나다를 포함한다.
+
+## VEA · Vanguard FTSE Developed Markets ETF
+
+- **한 줄:** 미국을 제외한 선진국(유럽·아시아태평양·캐나다)의 대형·중형·소형주를 담는 ETF다.
+- **운용사:** Vanguard
+- **담는 것:** FTSE Developed All Cap ex US Index (미국 제외 선진국 대형·중형·소형주)
+- **상장일:** 2007-07-20
+- **이 책에서:** BAA 공격형(공격 후보 4개 · 카나리아 4개) · BAA 중도형(카나리아 4개)
+- **상장 전 대체:** 없음
+- **비슷하게 움직인 자산:** IEFA 0.99 · EFA 0.99 · VGK 0.97
+- **헷갈리기 쉬운 짝:** EFA·IEFA는 MSCI 기준이라 캐나다와 한국을 제외하지만, VEA는 FTSE 기준이라 캐나다와 한국을 선진국에 포함한다(2026년 MSCI·FTSE 분류 기준).
+
+## VGK · Vanguard FTSE Europe ETF
+
+- **한 줄:** 유럽 선진국 시장의 대형·중형·소형주를 골고루 담는 ETF다.
+- **운용사:** Vanguard
+- **담는 것:** FTSE Developed Europe All Cap Index (유럽 선진국 주식)
+- **상장일:** 2005-03-04
+- **이 책에서:** PAA(공격 후보 12개) · BAA 중도형(공격 후보 12개)
+- **상장 전 대체:** 없음
+- **비슷하게 움직인 자산:** IEFA 0.98 · EFA 0.98 · VEA 0.97
+
+## EWJ · iShares MSCI Japan ETF
+
+- **한 줄:** 일본 증시의 대형·중형주를 따라가는 단일 국가 ETF다.
+- **운용사:** iShares (BlackRock)
+- **담는 것:** MSCI Japan Index (일본 대형·중형주)
+- **상장일:** 1996-03-12
+- **이 책에서:** PAA(공격 후보 12개) · BAA 중도형(공격 후보 12개)
+- **상장 전 대체:** 없음
+- **비슷하게 움직인 자산:** VEA 0.88 · IEFA 0.87 · EFA 0.87
+
+## SCZ · iShares MSCI EAFE Small-Cap ETF
+
+- **한 줄:** 미국과 캐나다를 제외한 선진국 소형주만 모아 담는 ETF다.
+- **운용사:** iShares (BlackRock)
+- **담는 것:** MSCI EAFE Small Cap Index (미국·캐나다 제외 선진국 소형주)
+- **상장일:** 2007-12-10
+- **이 책에서:** 가속 듀얼모멘텀(공격 후보)
+- **상장 전 대체:** 없음
+- **비슷하게 움직인 자산:** VEA 0.97 · IEFA 0.97 · EFA 0.96
+
+## IEMG · iShares Core MSCI Emerging Markets ETF
+
+- **한 줄:** 신흥국 증시의 대형·중형·소형주를 폭넓게 담는 ETF다.
+- **운용사:** iShares (BlackRock)
+- **담는 것:** MSCI Emerging Markets Investable Market Index (신흥국 대형·중형·소형주)
+- **상장일:** 2012-10-18
+- **이 책에서:** PAA(공격 후보 12개) · VAA(공격 후보 4개 · 카나리아) · DAA(공격 6개(고정) · 카나리아) · BAA 공격형(공격 후보 4개 · 카나리아 4개) · BAA 중도형(공격 후보 12개) · HAA(공격 후보 8개)
+- **상장 전 대체:** 2003-04-14~2012-10-23은 EEM으로 계산. 대체 끝날이 상장일(2012-10-18)과 며칠 다른 이유는 백테스트 가격 자료가 이어지는 날 기준이기 때문이다.
+- **비슷하게 움직인 자산:** VWO 0.98 · VEA 0.84 · IEFA 0.81
+- **헷갈리기 쉬운 짝:** EEM은 신흥국 대형·중형주(MSCI EM), IEMG는 소형주까지 포함한 Core 판(MSCI EM IMI), VWO는 FTSE 기준 신흥국 ETF다. MSCI 기준인 IEMG·EEM은 한국을 신흥국에 포함하지만, FTSE 기준인 VWO는 한국을 포함하지 않는다(2026년 MSCI·FTSE 분류 기준).
+
+## VWO · Vanguard FTSE Emerging Markets ETF
+
+- **한 줄:** FTSE 기준 신흥국 시장의 대형·중형·소형주(중국 A주 포함)를 담는 ETF다.
+- **운용사:** Vanguard
+- **담는 것:** FTSE Emerging Markets All Cap China A Inclusion Index (신흥국 주식)
+- **상장일:** 2005-03-04
+- **이 책에서:** BAA 중도형(카나리아 4개) · RAA(카나리아)
+- **상장 전 대체:** 2003-04-14~2005-03-09는 EEM으로 계산. 대체 끝날이 상장일(2005-03-04)과 며칠 다른 이유는 백테스트 가격 자료가 이어지는 날 기준이기 때문이다.
+- **비슷하게 움직인 자산:** IEMG 0.98 · VEA 0.81 · IEFA 0.79
+- **헷갈리기 쉬운 짝:** IEMG·EEM은 MSCI 기준(한국 포함), VWO는 FTSE 기준(한국 미포함)이라는 점이 가장 큰 차이다(2026년 MSCI·FTSE 분류 기준).
+
+### 3. 리츠·원자재·금 (4)
+
+## VNQ · Vanguard Real Estate ETF
+
+- **한 줄:** 미국에 상장된 지분형 리츠(REITs)와 부동산 관련 기업에 투자하는 ETF다.
+- **운용사:** Vanguard
+- **담는 것:** MSCI US Investable Market Real Estate 25/50 Index (미국 상장 리츠·부동산 주식)
+- **상장일:** 2004-09-23
+- **이 책에서:** GTAA(자산 5개(각 20% 칸)) · PAA(공격 후보 12개) · DAA(공격 6개(고정)) · BAA 중도형(공격 후보 12개) · HAA(공격 후보 8개)
+- **상장 전 대체:** 없음
+- **비슷하게 움직인 자산:** VBR 0.76 · REM 0.76 · VTV 0.73
+
+## REM · iShares Mortgage Real Estate ETF
+
+- **한 줄:** 부동산 자체가 아니라 주택·상업용 부동산 대출(모기지)에 투자하는 미국 모기지 리츠 ETF다.
+- **운용사:** iShares (BlackRock)
+- **담는 것:** FTSE Nareit All Mortgage Capped Index (미국 모기지 리츠)
+- **상장일:** 2007-05-01
+- **이 책에서:** 종합 듀얼모멘텀(후보 4개)
+- **상장 전 대체:** 없음
+- **비슷하게 움직인 자산:** VBR 0.82 · HYG 0.78 · VNQ 0.76
+
+## PDBC · Invesco Optimum Yield Diversified Commodity Strategy No K-1 ETF
+
+- **한 줄:** 에너지·금속·농산물 등 다양한 원자재 선물에 투자하는 액티브 원자재 ETF다.
+- **운용사:** Invesco
+- **담는 것:** DBIQ Optimum Yield Diversified Commodity Index Excess Return을 비교 기준으로 삼는 원자재 선물 바스켓(액티브 운용)
+- **상장일:** 2014-11-07
+- **이 책에서:** GTAA(자산 5개(각 20% 칸)) · PAA(공격 후보 12개) · DAA(공격 6개(고정)) · BAA 공격형(방어 후보 7개) · BAA 중도형(공격 후보 12개 · 방어 후보 7개) · HAA(공격 후보 8개)
+- **상장 전 대체:** 2006-02-06~2014-11-06은 DBC로 계산. 대체 끝날(2014-11-06)은 상장일 전날까지 가격 자료를 이어 붙인 기준이다.
+- **비슷하게 움직인 자산:** VTV 0.41 · VWO 0.40 · VBR 0.40
+- **헷갈리기 쉬운 짝:** PDBC와 DBC는 둘 다 Invesco가 같은 원자재 선물 지수 계열을 바탕으로 운용하지만, DBC는 지수 추종 파트너십(미국 세법상 K-1 서류 발행), PDBC는 자회사 구조를 쓰는 액티브 ETF(K-1 없음)다.
+
+## GLD · SPDR Gold Shares
+
+- **한 줄:** 실물 금괴를 보유해 금 현물 가격 움직임을 따라가는 ETF다.
+- **운용사:** 스폰서: World Gold Trust Services(세계금협회 계열) · 판매: State Street Investment Management(옛 SSGA)
+- **담는 것:** 실물 금 (비교 기준: LBMA Gold Price PM)
+- **상장일:** 2004-11-18
+- **이 책에서:** 종합 듀얼모멘텀(후보 4개) · PAA(공격 후보 12개) · BAA 중도형(공격 후보 12개) · LAA(고정 75%) · RAA(공격 5개(각 20%))
+- **상장 전 대체:** 없음
+- **비슷하게 움직인 자산:** TIP 0.44 · BND 0.41 · IEF 0.40
+
+### 4. 채권·단기국채 (11)
+
+## BIL · State Street SPDR Bloomberg 1-3 Month T-Bill ETF
+
+- **한 줄:** 만기 1~3개월 미국 초단기 국채(T-Bill)만 담아 현금성 대기 자산처럼 쓰는 ETF다.
+- **운용사:** State Street Investment Management (옛 SSGA · SPDR)
+- **담는 것:** Bloomberg 1-3 Month U.S. Treasury Bill Index (잔존 만기 1~3개월 미국 국채)
+- **상장일:** 2007-05-25
+- **이 책에서:** 오리지널 듀얼모멘텀(비교 기준) · 변형 듀얼모멘텀(비교 기준·대기) · 종합 듀얼모멘텀(대기) · GTAA(대기) · VAA(대기) · BAA 공격형(방어 후보 7개) · BAA 중도형(방어 후보 7개) · HAA(방어 후보) · NLX HAA(대기) · LAA(바뀌는 25%) · Novell's 채권 전략(대기·비교 기준)
+- **상장 전 대체:** 2002-07-30~2007-05-29는 SHY로 계산. 대체 끝날이 상장일(2007-05-25)과 며칠 다른 이유는 백테스트 가격 자료가 이어지는 날 기준이기 때문이다.
+- **비슷하게 움직인 자산:** SHY 0.34 · GLD 0.16 · AGG 0.10
+- **헷갈리기 쉬운 짝:** BIL은 만기 1~3개월 초단기 국채, SHY는 만기 1~3년 단기 국채다. 만기가 짧은 BIL이 금리 변화에 따른 가격 흔들림이 훨씬 작다.
+
+## SHY · iShares 1-3 Year Treasury Bond ETF
+
+- **한 줄:** 만기 1~3년 미국 단기 국채를 담는 채권 ETF다.
+- **운용사:** iShares (BlackRock)
+- **담는 것:** ICE U.S. Treasury 1-3 Year Bond Index (잔존 만기 1~3년 미국 국채)
+- **상장일:** 2002-07-22
+- **이 책에서:** 변형 듀얼모멘텀(채권 대체(Novell 후보 8개)) · DAA(방어 3개) · Novell's 채권 전략(채권 후보 8개)
+- **상장 전 대체:** 없음. BIL의 2002-07-30~2007-05-29 구간 대체로도 씀.
+- **비슷하게 움직인 자산:** IEF 0.84 · AGG 0.80 · BND 0.78
+- **헷갈리기 쉬운 짝:** BIL(1~3개월)보다 만기가 길고, iShares 미국 국채 3형제 가운데 SHY(1~3년) → IEF(7~10년) → TLT(20년 이상) 순으로 만기와 금리 민감도가 커진다.
+
+## IEF · iShares 7-10 Year Treasury Bond ETF
+
+- **한 줄:** 만기 7~10년 미국 중기 국채를 담는 채권 ETF다.
+- **운용사:** iShares (BlackRock)
+- **담는 것:** ICE U.S. Treasury 7-10 Year Bond Index (잔존 만기 7~10년 미국 국채)
+- **상장일:** 2002-07-22
+- **이 책에서:** 오리지널 듀얼모멘텀(방어) · 변형 듀얼모멘텀(채권 대체(Novell 후보 8개)) · 가속 듀얼모멘텀(방어 후보) · GTAA(자산 5개(각 20% 칸)) · PAA(방어) · DAA(방어 3개) · BAA 공격형(방어 후보 7개) · BAA 중도형(방어 후보 7개) · HAA(공격 후보 8개 · 방어 후보) · NLX HAA(공격(고정 비중)) · LAA(고정 75%) · RAA(공격 5개(각 20%) · 방어 2개(각 50%)) · Novell's 채권 전략(채권 후보 8개)
+- **상장 전 대체:** 1993-01-29~2002-07-29는 VFITX로 계산. 대체 끝날이 상장일(2002-07-22)과 며칠 다른 이유는 백테스트 가격 자료가 이어지는 날 기준이기 때문이다.
+- **비슷하게 움직인 자산:** TLT 0.94 · AGG 0.94 · BND 0.92
+- **헷갈리기 쉬운 짝:** iShares 미국 국채 ETF 가운데 만기 구간이 SHY(1~3년) · IEF(7~10년) · TLT(20년 이상)로 나뉜다.
+
+## TLT · iShares 20+ Year Treasury Bond ETF
+
+- **한 줄:** 만기 20년 이상 미국 장기 국채를 담는 채권 ETF다.
+- **운용사:** iShares (BlackRock)
+- **담는 것:** ICE U.S. Treasury 20+ Year Bond Index (잔존 만기 20년 이상 미국 국채)
+- **상장일:** 2002-07-22
+- **이 책에서:** 변형 듀얼모멘텀(채권 대체(Novell 후보 8개)) · PAA(공격 후보 12개) · BAA 공격형(방어 후보 7개) · BAA 중도형(공격 후보 12개 · 방어 후보 7개) · HAA(공격 후보 8개) · RAA(공격 5개(각 20%) · 방어 2개(각 50%)) · Novell's 채권 전략(채권 후보 8개)
+- **상장 전 대체:** 1993-01-29~2002-07-29는 VUSTX로 계산. 대체 끝날이 상장일(2002-07-22)과 며칠 다른 이유는 백테스트 가격 자료가 이어지는 날 기준이기 때문이다.
+- **비슷하게 움직인 자산:** IEF 0.94 · AGG 0.89 · BND 0.88
+- **헷갈리기 쉬운 짝:** SHY(1~3년)·IEF(7~10년)와 같은 미국 국채지만 만기가 20년 이상으로 길어 금리 변화에 따른 가격 변동 폭이 가장 크다.
+
+## TIP · iShares TIPS Bond ETF
+
+- **한 줄:** 소비자물가에 따라 원금이 조정되는 미국 물가연동국채(TIPS)를 담는 ETF다.
+- **운용사:** iShares (BlackRock)
+- **담는 것:** ICE U.S. Treasury Inflation Linked Bond Index (미국 물가연동국채, 만기 전 구간)
+- **상장일:** 2003-12-04
+- **이 책에서:** 변형 듀얼모멘텀(채권 대체(Novell 후보 8개)) · 가속 듀얼모멘텀(방어 후보) · BAA 공격형(방어 후보 7개) · BAA 중도형(방어 후보 7개) · HAA(카나리아) · NLX HAA(카나리아) · Novell's 채권 전략(채권 후보 8개)
+- **상장 전 대체:** 없음
+- **비슷하게 움직인 자산:** BND 0.86 · AGG 0.85 · LQD 0.83
+
+## AGG · iShares Core U.S. Aggregate Bond ETF
+
+- **한 줄:** 미국 국채·투자등급 회사채·주택저당증권 등 미국 투자등급 종합채권 시장 전체를 담는 ETF다.
+- **운용사:** iShares (BlackRock)
+- **담는 것:** Bloomberg U.S. Aggregate Bond Index (잔존 만기 1년 이상 미국 투자등급 채권 전반)
+- **상장일:** 2003-09-22
+- **이 책에서:** VAA(공격 후보 4개 · 카나리아) · DAA(카나리아)
+- **상장 전 대체:** 없음. BND의 2003-09-29~2007-04-09 구간 대체로도 씀.
+- **비슷하게 움직인 자산:** BND 0.99 · IEF 0.94 · LQD 0.93
+- **헷갈리기 쉬운 짝:** AGG와 BND는 둘 다 미국 투자등급 종합채권 시장을 담지만, AGG는 iShares(Bloomberg U.S. Aggregate Bond Index), BND는 Vanguard(유동 물량 조정판 Float Adjusted Index)가 운용한다.
+
+## BND · Vanguard Total Bond Market ETF
+
+- **한 줄:** 미국 국채·투자등급 회사채·주택저당증권 등 미국 투자등급 채권 시장 전반을 담는 ETF다.
+- **운용사:** Vanguard
+- **담는 것:** Bloomberg U.S. Aggregate Float Adjusted Index (잔존 만기 1년 이상 미국 투자등급 채권 전반)
+- **상장일:** 2007-04-03
+- **이 책에서:** PAA(공격 후보 12개) · BAA 공격형(카나리아 4개 · 방어 후보 7개) · BAA 중도형(카나리아 4개 · 방어 후보 7개) · RAA(카나리아)
+- **상장 전 대체:** 1993-01-29~2003-09-26은 VBMFX, 2003-09-29~2007-04-09는 AGG로 계산. 대체 끝날이 상장일(2007-04-03)과 며칠 다른 이유는 백테스트 가격 자료가 이어지는 날 기준이기 때문이다.
+- **비슷하게 움직인 자산:** AGG 0.99 · LQD 0.94 · IEF 0.92
+- **헷갈리기 쉬운 짝:** AGG와 성격이 거의 같으며, 가장 큰 차이는 운용사(Vanguard vs iShares)와 지수의 유동 물량 조정 여부다.
+
+## LQD · iShares iBoxx $ Investment Grade Corporate Bond ETF
+
+- **한 줄:** 미국 달러로 발행된 투자등급(Investment Grade) 회사채에 투자하는 ETF다.
+- **운용사:** iShares (BlackRock)
+- **담는 것:** iBoxx USD Liquid Investment Grade Index (유동성이 높은 미국 달러 투자등급 회사채, 만기 중·장기 중심)
+- **상장일:** 2002-07-22
+- **이 책에서:** 변형 듀얼모멘텀(채권 대체(Novell 후보 8개)) · PAA(공격 후보 12개) · DAA(방어 3개) · BAA 공격형(방어 후보 7개) · BAA 중도형(공격 후보 12개 · 방어 후보 7개) · Novell's 채권 전략(채권 후보 8개)
+- **상장 전 대체:** 없음
+- **비슷하게 움직인 자산:** BND 0.94 · AGG 0.93 · EMB 0.85
+- **헷갈리기 쉬운 짝:** LQD와 HYG는 둘 다 iShares의 미국 달러 회사채 ETF지만, LQD는 신용등급이 높은 투자등급 회사채, HYG는 신용등급이 낮은 하이일드(투기등급) 회사채를 담는다.
+
+## HYG · iShares iBoxx $ High Yield Corporate Bond ETF
+
+- **한 줄:** 미국 달러로 발행된 하이일드(투자등급 미만) 회사채를 담는 ETF다.
+- **운용사:** iShares (BlackRock)
+- **담는 것:** iBoxx USD Liquid High Yield Index (미국 달러 하이일드 회사채)
+- **상장일:** 2007-04-04
+- **이 책에서:** 변형 듀얼모멘텀(채권 대체(Novell 후보 8개)) · 종합 듀얼모멘텀(후보 4개) · BAA 중도형(공격 후보 12개) · Novell's 채권 전략(채권 후보 8개)
+- **상장 전 대체:** 1993-01-29~2007-04-10은 VWEHX로 계산. 대체 끝날이 상장일(2007-04-04)과 며칠 다른 이유는 백테스트 가격 자료가 이어지는 날 기준이기 때문이다.
+- **비슷하게 움직인 자산:** EMB 0.83 · VEA 0.79 · SPY 0.79
+- **헷갈리기 쉬운 짝:** LQD는 투자등급 회사채, HYG는 하이일드(투기등급) 회사채다. HYG는 주식 시장과 함께 움직이는 성향이 LQD보다 강하다.
+
+## BNDX · Vanguard Total International Bond ETF
+
+- **한 줄:** 미국 달러가 아닌 해외 투자등급 채권에 투자하면서 달러 환헤지를 적용하는 ETF다.
+- **운용사:** Vanguard
+- **담는 것:** Bloomberg Global Aggregate ex-USD Float Adjusted RIC Capped Index (Hedged) (비달러 표시 해외 투자등급 국채·회사채, 환헤지)
+- **상장일:** 2013-05-31
+- **이 책에서:** 변형 듀얼모멘텀(채권 대체(Novell 후보 8개)) · Novell's 채권 전략(채권 후보 8개)
+- **상장 전 대체:** 없음
+- **비슷하게 움직인 자산:** BND 0.86 · AGG 0.86 · LQD 0.85
+
+## EMB · iShares J.P. Morgan USD Emerging Markets Bond ETF
+
+- **한 줄:** 신흥국 정부·공기업 등이 미국 달러로 발행한 국채·준국채에 투자하는 ETF다.
+- **운용사:** iShares (BlackRock)
+- **담는 것:** J.P. Morgan Emerging Markets Bond Index Global Diversified Core (미국 달러 표시 신흥국 국채·준국채)
+- **상장일:** 2007-12-17
+- **이 책에서:** 변형 듀얼모멘텀(채권 대체(Novell 후보 8개)) · Novell's 채권 전략(채권 후보 8개)
+- **상장 전 대체:** 없음
+- **비슷하게 움직인 자산:** LQD 0.85 · HYG 0.83 · VEA 0.77
+
+### 5. 상장 전 대체에만 쓴 자산 (6)
+
+## EEM · iShares MSCI Emerging Markets ETF
+
+- **한 줄:** 신흥국 대형·중형주(MSCI Emerging Markets Index)를 따르는 iShares(BlackRock)의 ETF다(상장일 2003-04-07).
+- **대체 대상과 기간:** IEMG의 2003-04-14~2012-10-23 구간과 VWO의 2003-04-14~2005-03-09 구간 계산에 사용했다.
+- **헷갈리기 쉬운 짝:** IEMG는 EEM에 신흥국 소형주까지 더한 Core 판이고, VWO는 한국을 포함하지 않는 FTSE 기준 신흥국 ETF다(2026년 MSCI·FTSE 분류 기준).
+
+## DBC · Invesco DB Commodity Index Tracking Fund
+
+- **한 줄:** DBIQ Optimum Yield Diversified Commodity Index Excess Return을 따르는 Invesco의 원자재 선물 ETF다(상장일 2006-02-03).
+- **대체 대상과 기간:** PDBC의 2006-02-06~2014-11-06 구간 계산에 사용했다.
+- **헷갈리기 쉬운 짝:** PDBC와 같은 원자재 선물 지수 계열을 쓰지만, DBC는 파트너십 구조(미국 세법상 K-1 서류 발행), PDBC는 액티브 ETF(K-1 없음)다.
+
+## VFITX · Vanguard Intermediate-Term Treasury Fund Investor Shares
+
+- **한 줄:** 만기 5~10년 미국 중기 국채(Bloomberg U.S. 5-10 Year Treasury Index)에 투자하는 Vanguard의 뮤추얼 펀드다(설정일 1991-10-28).
+- **대체 대상과 기간:** IEF의 1993-01-29~2002-07-29 구간 계산에 사용했다.
+
+## VUSTX · Vanguard Long-Term Treasury Fund Investor Shares
+
+- **한 줄:** 미국 장기 국채(Bloomberg U.S. Long Treasury Bond Index)에 투자하는 Vanguard의 뮤추얼 펀드다(설정일 1986-05-19).
+- **대체 대상과 기간:** TLT의 1993-01-29~2002-07-29 구간 계산에 사용했다.
+
+## VWEHX · Vanguard High-Yield Corporate Fund Investor Shares
+
+- **한 줄:** 미국 달러 하이일드 회사채에 투자하는 Vanguard의 뮤추얼 펀드다(설정일 1978-12-27).
+- **대체 대상과 기간:** HYG의 1993-01-29~2007-04-10 구간 계산에 사용했다.
+
+## VBMFX · Vanguard Total Bond Market Index Fund Investor Shares
+
+- **한 줄:** 미국 투자등급 종합채권 시장(Bloomberg U.S. Aggregate Float Adjusted Index)을 따르는 Vanguard의 뮤추얼 펀드다(설정일 1986-12-11).
+- **대체 대상과 기간:** BND의 1993-01-29~2003-09-26 구간 계산에 사용했다.
+
+</div>
 </script>
 <script type="application/json" id="embedded-images">{}</script>
 
@@ -6339,16 +6818,39 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
 
     const isRefs = chapterBlock.cls.indexOf('refs') !== -1;
     const isGlossary = h1Text.indexOf('부록 A') === 0;
+    const isTickerGlossary = chapterBlock.cls.indexOf('glossary') !== -1;
     const bodyHtml = parseBodyLines(bodyLines, { inLock: false });
+
+    let glossaryCoverHtml = '';
+    if (isTickerGlossary) {
+      glossaryCoverHtml =
+        '<div class="cover-frame">' +
+          '<div class="cover-frame-inner">' +
+            '<div class="cover-brand-top">' +
+              '<img class="cover-app-icon" src="' + CANARY_ICON_URI + '" alt="카나리(Canary) 앱 아이콘">' +
+              '<div class="cover-brand-word">CANARY</div>' +
+              '<div class="glossary-cover-badge">별책 부록</div>' +
+            '</div>' +
+            '<div class="cover-center">' +
+              '<h1 class="cover-title">' + escapeHtml(mainTitle) + '</h1>' +
+              '<div class="cover-ornament"></div>' +
+              (kickerHtml ? '<p class="cover-sub">' + kickerHtml + '</p>' : '') +
+            '</div>' +
+            '<div class="cover-meta">본문의 티커 칩을 누르면 이 사전으로 이동하며,<br>「← 읽던 곳으로」 버튼이나 뒤로 가기로 바로 돌아갑니다.</div>' +
+          '</div>' +
+        '</div>';
+    }
 
     return {
       kind: 'chapter',
       id: 'sec-ch-' + index,
-      nav: h1Text,
-      shortNav: mainTitle,
-      runningTitle: h1Text,
+      nav: isTickerGlossary ? '별책 · 자산 티커 사전' : h1Text,
+      shortNav: isTickerGlossary ? '별책 · 자산 티커 사전' : mainTitle,
+      runningTitle: isTickerGlossary ? '별책 부록 · 자산 티커 사전' : h1Text,
       isRefs: isRefs,
       isGlossary: isGlossary,
+      isTickerGlossary: isTickerGlossary,
+      glossaryCoverHtml: glossaryCoverHtml,
       bridgeHtml: bridgeHtml,
       headerHtml: headerHtml,
       bodyHtml: bodyHtml
@@ -6427,6 +6929,195 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     });
   }
 
+  /* ── Annotate Asset Tickers (34 Tickers, Strict ASCII Word Boundaries, Pure Display Spans) ── */
+  const TICKER_REGEX = /(^|[^A-Za-z0-9_])(VFITX|VUSTX|VWEHX|VBMFX|IEFA|IEMG|PDBC|BNDX|SPY|QQQ|IWM|VTV|VBR|EFA|VEA|VGK|EWJ|SCZ|VWO|VNQ|REM|GLD|BIL|SHY|IEF|TLT|TIP|AGG|BND|LQD|HYG|EMB|EEM|DBC)(?![A-Za-z0-9_])/g;
+  const TICKER_HEAD_RE = /^(VFITX|VUSTX|VWEHX|VBMFX|IEFA|IEMG|PDBC|BNDX|SPY|QQQ|IWM|VTV|VBR|EFA|VEA|VGK|EWJ|SCZ|VWO|VNQ|REM|GLD|BIL|SHY|IEF|TLT|TIP|AGG|BND|LQD|HYG|EMB|EEM|DBC)\s+·\s+/;
+  const STRAT_NAMES = [
+    "Novell's 채권 전략",
+    '오리지널 듀얼모멘텀',
+    '변형 듀얼모멘텀',
+    '가속 듀얼모멘텀',
+    '종합 듀얼모멘텀',
+    'BAA 공격형',
+    'BAA 중도형',
+    'NLX HAA',
+    'GTAA',
+    'PAA',
+    'VAA',
+    'DAA',
+    'HAA',
+    'LAA',
+    'RAA'
+  ];
+  const STRAT_REGEX = new RegExp(
+    "(Novell's 채권 전략|오리지널 듀얼모멘텀|변형 듀얼모멘텀|가속 듀얼모멘텀|종합 듀얼모멘텀|BAA 공격형|BAA 중도형|NLX HAA|\\bGTAA\\b|\\bPAA\\b|\\bVAA\\b|\\bDAA\\b|\\bHAA\\b|\\bLAA\\b|\\bRAA\\b)",
+    'g'
+  );
+
+  let tickerOriginSeq = 0;
+  function annotateStrategyLinksInElement(el) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        if (!node.nodeValue || !STRAT_REGEX.test(node.nodeValue)) {
+          STRAT_REGEX.lastIndex = 0;
+          return NodeFilter.FILTER_REJECT;
+        }
+        STRAT_REGEX.lastIndex = 0;
+        const p = node.parentElement;
+        if (!p || p.closest('strong, a, .strat-ref, .ticker-ref, .term-ref, code, script, style')) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const targets = [];
+    let cur;
+    while ((cur = walker.nextNode())) targets.push(cur);
+
+    targets.forEach(function (textNode) {
+      const str = textNode.nodeValue;
+      STRAT_REGEX.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let lastIdx = 0;
+      let m;
+      while ((m = STRAT_REGEX.exec(str)) !== null) {
+        if (m.index > lastIdx) {
+          frag.appendChild(document.createTextNode(str.slice(lastIdx, m.index)));
+        }
+        const name = m[1];
+        const span = document.createElement('span');
+        span.className = 'strat-ref';
+        span.setAttribute('data-strat-name', name);
+        span.setAttribute('data-nav-uid', 'st-' + (++tickerOriginSeq));
+        span.setAttribute('title', name + ' 장으로 이동');
+        span.textContent = name;
+        frag.appendChild(span);
+        lastIdx = m.index + name.length;
+      }
+      if (lastIdx < str.length) {
+        frag.appendChild(document.createTextNode(str.slice(lastIdx)));
+      }
+      textNode.parentNode.replaceChild(frag, textNode);
+    });
+  }
+
+  function annotateTickerRefsInElement(el, opts) {
+    const o = opts || {};
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        if (!node.nodeValue || !TICKER_REGEX.test(node.nodeValue)) {
+          TICKER_REGEX.lastIndex = 0;
+          return NodeFilter.FILTER_REJECT;
+        }
+        TICKER_REGEX.lastIndex = 0;
+        const p = node.parentElement;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        // Strict exclusions: headings, glossary entry titles, code, existing links, captions, Appendix F correlation tables
+        if (p.closest('h1, h2, h3, .ch-title, .ch-kicker, .sec-h2, .sec-h3, code, a, .term-ref, .ticker-ref, .strat-ref, figcaption, .cap, .corr-table, .corr-wrap, script, style')) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const targets = [];
+    let cur;
+    while ((cur = walker.nextNode())) targets.push(cur);
+
+    targets.forEach(function (textNode) {
+      const str = textNode.nodeValue;
+      const parentEl = textNode.parentElement;
+      const ownDefHost = o.isTickerGlossary ? parentEl.closest('[data-ticker-def]') : null;
+      const ownDefTk = ownDefHost ? ownDefHost.getAttribute('data-ticker-def') : '';
+      const inGlossaryToc = Boolean(o.isTickerGlossary && parentEl.closest('.glossary-toc-list'));
+
+      TICKER_REGEX.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let lastIdx = 0;
+      let m;
+      while ((m = TICKER_REGEX.exec(str)) !== null) {
+        const prefix = m[1] || '';
+        const tk = m[2];
+        const tkStart = m.index + prefix.length;
+        if (tkStart > lastIdx) {
+          frag.appendChild(document.createTextNode(str.slice(lastIdx, tkStart)));
+        }
+        // Avoid redundant self-link inside a ticker's own glossary entry
+        if (ownDefTk && tk === ownDefTk) {
+          frag.appendChild(document.createTextNode(tk));
+        } else {
+          const span = document.createElement('span');
+          span.className = 'ticker-ref' + (inGlossaryToc ? ' glossary-toc-tk' : '');
+          span.setAttribute('data-ticker', tk);
+          span.setAttribute('data-nav-uid', 'tk-' + (++tickerOriginSeq));
+          span.setAttribute('title', tk + ' 자산 티커 사전 보기');
+          span.textContent = tk;
+          frag.appendChild(span);
+        }
+        lastIdx = tkStart + tk.length;
+      }
+      if (lastIdx < str.length) {
+        frag.appendChild(document.createTextNode(str.slice(lastIdx)));
+      }
+      textNode.parentNode.replaceChild(frag, textNode);
+    });
+  }
+
+  function prepareChapterAnnotations(temp, ch) {
+    // Tag 부록 A calculation term definitions
+    if (ch.isGlossary) {
+      const kids = Array.from(temp.children);
+      for (let k = 0; k < kids.length; k++) {
+        const el = kids[k];
+        if (el.tagName === 'H2') {
+          const tm = el.textContent.trim().match(/^(Rn|U13612|W13612|A136|S12|MA10)\b/);
+          if (tm) {
+            const key = tm[1];
+            el.setAttribute('data-term-def', key);
+            if (kids[k + 1] && (kids[k + 1].tagName === 'UL' || kids[k + 1].tagName === 'P')) {
+              kids[k + 1].setAttribute('data-term-def', key);
+            }
+          }
+        }
+      }
+    }
+
+    // Tag 별책 자산 티커 사전 entries, 사전 차례, and clickable strategy links inside "이 책에서:"
+    if (ch.isTickerGlossary) {
+      const kids = Array.from(temp.children);
+      for (let k = 0; k < kids.length; k++) {
+        const el = kids[k];
+        if (el.tagName === 'H3' && el.textContent.trim() === '사전 차례') {
+          if (kids[k + 1] && kids[k + 1].tagName === 'UL') {
+            kids[k + 1].classList.add('glossary-toc-list');
+          }
+        }
+        if (el.tagName === 'H2') {
+          const m = el.textContent.trim().match(TICKER_HEAD_RE);
+          if (m) {
+            const tk = m[1];
+            el.setAttribute('data-ticker-def', tk);
+            if (kids[k + 1] && kids[k + 1].tagName === 'UL') {
+              kids[k + 1].setAttribute('data-ticker-def', tk);
+              Array.from(kids[k + 1].children).forEach(function (li) {
+                if (/^이\s*책에서\s*:/.test(li.textContent.trim())) {
+                  annotateStrategyLinksInElement(li);
+                }
+              });
+            }
+          }
+        }
+      }
+    }
+
+    // Annotate calculation terms (existing feature preserved)
+    annotateTermRefsInElement(temp);
+
+    // Annotate asset tickers (skip 출처 chapter completely!)
+    if (!ch.isRefs) {
+      annotateTickerRefsInElement(temp, { isTickerGlossary: ch.isTickerGlossary });
+    }
+  }
+
   /* ── App State & Responsive Defaults ── */
   const STORE_PREFIX = 'canary_book_v2_';
   const prefersReduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -6503,11 +7194,14 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     masterPages: [],     // Array of <article class="book-page"> (Physical Print Pages)
     chapterStartPages: [], // [{ id, nav, shortNav, pageIdx }]
     termDefPages: {},    // { Rn: pageIdx, U13612: pageIdx, ... }
+    tickerDefPages: {},  // { SPY: pageIdx, QQQ: pageIdx, ... }
     splitTables: [],     // [{ chapter, tableLabel, startPage, endPage }]
     printPaginated: false,
     stFlip: null,
     stAvailable: false,
     animating: false,
+    // Option F: Ticker Chip Links On/Off Switch (Default ON, saved only on explicit click)
+    tickerLinksOn: loadPref('tickerLinks', '1') !== '0',
     // Mobile Dedicated Reflow Mode (Phone device portrait+landscape, or narrow window)
     isMobileMode: false,
     mobStyle: initMobStyle,
@@ -6516,6 +7210,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     mobPages: [],
     mobChapterStarts: [],
     mobTermDefPages: {},
+    mobTickerDefPages: {},
     mobSplitTables: [],
     mobPageIdx: Math.max(0, parseInt(loadPref('mobLastPage', '0'), 10) || 0),
     mobStFlip: null,
@@ -6524,7 +7219,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     mobLastHeight: 0,
     lbOpenAnchor: null,
     lbPendingResize: false,
-    termReturn: null     // { pageIdx, scrollY, termToken, termKey, originUid, wasMobile }
+    navStack: []         // Max 5-step anchor-based return stack: [{ kind, targetKey, label, originAnchor, originPageIdx, originScrollY, originUid }]
   };
   state.isMobileMode = shouldUseMobileMode();
   if (!FORMAT_CONFIG[state.format]) state.format = 'shinguk';
@@ -6540,6 +7235,8 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   const chStartSel = document.getElementById('chapter-start-mode');
   const turnEffectSel = document.getElementById('turn-effect-sel');
   const btnGuides = document.getElementById('btn-guides');
+  const btnTickerToggle = document.getElementById('btn-ticker-toggle');
+  const mobBtnTickerToggle = document.getElementById('mob-btn-ticker-toggle');
   const specText = document.getElementById('spec-text');
   const printPageStyle = document.getElementById('print-page-style');
   const readerShell = document.getElementById('reader-shell');
@@ -6577,6 +7274,20 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   turnEffectSel.value = state.turnEffect;
   mobFxSel.value = state.turnEffect;
   mobStyleSel.value = state.mobStyle;
+
+  function applyTickerLinksUI() {
+    document.body.classList.toggle('tickers-off', !state.tickerLinksOn);
+    const lbl = state.tickerLinksOn ? '티커 링크: 켬' : '티커 링크: 끔';
+    if (btnTickerToggle) {
+      btnTickerToggle.textContent = lbl;
+      btnTickerToggle.classList.toggle('on', state.tickerLinksOn);
+    }
+    if (mobBtnTickerToggle) {
+      mobBtnTickerToggle.textContent = lbl;
+      mobBtnTickerToggle.classList.toggle('on', state.tickerLinksOn);
+    }
+  }
+  applyTickerLinksUI();
 
   /* ── Apply Format CSS & @page Print Rules ── */
   function applyFormatClasses() {
@@ -6680,6 +7391,29 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     return Math.max(0, (lRect.bottom - cRect.top) + marB + padB);
   }
 
+  /* Stamp deterministic data-flow-id on blocks AND leaf items (<li>, <tr>, lock children) so rotation/reflow never loses split-list position */
+  function assignFlowIds(nodes, chapterIdx) {
+    function stampNode(el, fid) {
+      el.setAttribute('data-flow-id', fid);
+      if (el.classList.contains('lock-block')) {
+        Array.from(el.children).forEach(function (kid, k) {
+          stampNode(kid, fid + '-k' + k);
+        });
+      } else if (el.tagName === 'OL' || el.tagName === 'UL') {
+        Array.from(el.children).forEach(function (li, liIdx) {
+          li.setAttribute('data-flow-id', fid + '-li' + liIdx);
+        });
+      } else if (el.classList.contains('table-wrap')) {
+        el.querySelectorAll('tbody > tr').forEach(function (tr, trIdx) {
+          tr.setAttribute('data-flow-id', fid + '-tr' + trIdx);
+        });
+      }
+    }
+    for (let f = 0; f < nodes.length; f++) {
+      stampNode(nodes[f], 'ch' + chapterIdx + '-b' + f);
+    }
+  }
+
   /* ── Exact Physical-mm DOM Paginator (Screen Page == PDF Page!) ── */
   function paginateAll() {
     applyFormatClasses();
@@ -6694,9 +7428,12 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     const maxBodyH = probe.body.clientHeight;
 
     // Staging div inside probe.body for live height measurements
+    termOriginSeq = 0;
+    tickerOriginSeq = 0;
     const pages = [];
     const chapterStarts = [];
     const termDefPages = {};
+    const tickerDefPages = {};
     const splitTables = [];
 
     function pushBlankIfOddNeeded() {
@@ -6861,6 +7598,9 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         if (listEl.className) subList.className = listEl.className;
         if (listEl.hasAttribute('data-term-def')) {
           subList.setAttribute('data-term-def', listEl.getAttribute('data-term-def'));
+        }
+        if (listEl.hasAttribute('data-ticker-def')) {
+          subList.setAttribute('data-ticker-def', listEl.getAttribute('data-ticker-def'));
         }
         if (flowId) subList.setAttribute('data-flow-id', flowId);
         if (tag === 'ol' && startNum !== 1) subList.setAttribute('start', String(startNum));
@@ -7035,41 +7775,33 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         continue;
       }
 
-      // Chapter
+      // Chapter (or 별책 부록 with dedicated cover page)
       pushBlankIfOddNeeded();
-      openNewPage(ch, true);
-      const chStartIdx = pages.length - 1;
-      chapterStarts.push({ id: ch.id, nav: ch.nav, shortNav: ch.shortNav, pageIdx: chStartIdx });
-
+      let chStartIdx;
       const temp = document.createElement('div');
-      temp.innerHTML = ch.bridgeHtml + ch.headerHtml + ch.bodyHtml;
-      applyResolvedChartSrcs(temp);
-
-      // Tag glossary definitions in 부록 A
-      if (ch.isGlossary) {
-        const kids = Array.from(temp.children);
-        for (let k = 0; k < kids.length; k++) {
-          const el = kids[k];
-          if (el.tagName === 'H2') {
-            const tm = el.textContent.trim().match(/^(Rn|U13612|W13612|A136|S12|MA10)\b/);
-            if (tm) {
-              const key = tm[1];
-              el.setAttribute('data-term-def', key);
-              if (kids[k + 1] && (kids[k + 1].tagName === 'UL' || kids[k + 1].tagName === 'P')) {
-                kids[k + 1].setAttribute('data-term-def', key);
-              }
-            }
-          }
-        }
+      if (ch.isTickerGlossary) {
+        const gCov = createPhysicalPage(pages.length + 1, '', {
+          isCover: true,
+          extraClass: 'cover-sheet glossary-cover-sheet',
+          chapterId: ch.id,
+          coverHtml: ch.glossaryCoverHtml
+        });
+        pages.push(gCov.el);
+        chStartIdx = pages.length - 1;
+        chapterStarts.push({ id: ch.id, nav: ch.nav, shortNav: ch.shortNav, pageIdx: chStartIdx });
+        openNewPage(ch, false);
+        temp.innerHTML = ch.bodyHtml;
+      } else {
+        openNewPage(ch, true);
+        chStartIdx = pages.length - 1;
+        chapterStarts.push({ id: ch.id, nav: ch.nav, shortNav: ch.shortNav, pageIdx: chStartIdx });
+        temp.innerHTML = ch.bridgeHtml + ch.headerHtml + ch.bodyHtml;
       }
-
-      // Annotate abbreviated calculation terms (R12, W13612, U13612, A136, S12, MA10, etc.)
-      annotateTermRefsInElement(temp);
+      applyResolvedChartSrcs(temp);
+      prepareChapterAnnotations(temp, ch);
 
       const flowNodes = Array.from(temp.children);
-      for (let f = 0; f < flowNodes.length; f++) {
-        flowNodes[f].setAttribute('data-flow-id', 'ch' + s + '-b' + f);
-      }
+      assignFlowIds(flowNodes, s);
       for (let f = 0; f < flowNodes.length; f++) {
         placeFlowNode(flowNodes[f], flowNodes[f + 1] || null, false);
       }
@@ -7079,6 +7811,18 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
       measureHost.removeChild(curPageObj.el);
     }
     document.body.removeChild(measureHost);
+
+    // Build exact final page indices for 부록 A terms & 별책 34 tickers
+    pages.forEach(function (pg, idx) {
+      pg.querySelectorAll('h2[data-term-def]').forEach(function (h) {
+        const k = h.getAttribute('data-term-def');
+        if (termDefPages[k] === undefined) termDefPages[k] = idx;
+      });
+      pg.querySelectorAll('h2[data-ticker-def]').forEach(function (h) {
+        const tk = h.getAttribute('data-ticker-def');
+        if (tickerDefPages[tk] === undefined) tickerDefPages[tk] = idx;
+      });
+    });
 
     // Inject interactive live page-number index into TOC page!
     if (tocPageBodyRef) {
@@ -7104,6 +7848,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     state.masterPages = pages;
     state.chapterStartPages = chapterStarts;
     state.termDefPages = termDefPages;
+    state.tickerDefPages = tickerDefPages;
     state.splitTables = splitTables;
     state.printPaginated = true;
 
@@ -7133,7 +7878,8 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
       chapterStart: state.chapterStart,
       totalPages: pages.length,
       splitTables: splitTables,
-      termDefPages: termDefPages
+      termDefPages: termDefPages,
+      tickerDefPages: tickerDefPages
     };
 
     updateToolbarSpec();
@@ -7141,7 +7887,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
 
   function updateToolbarSpec() {
     const cfg = FORMAT_CONFIG[state.format];
-    specText.textContent = cfg.label + ' · 총 ' + state.masterPages.length + '쪽 · 부록 A~F';
+    specText.textContent = cfg.label + ' · 총 ' + state.masterPages.length + '쪽 · 부록 A~F · 별책 티커 사전';
   }
 
   /* ── Effective Book View Mode (Auto-Safe for Phone & Tablet Orientation) ── */
@@ -7725,6 +8471,8 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
 
   function paginateMobileReflow(anchor) {
     applyMobThemeVars();
+    termOriginSeq = 0;
+    tickerOriginSeq = 0;
     const vw = window.innerWidth || 384;
     const vh = window.innerHeight || 760;
     state.mobLastWidth = vw;
@@ -7749,6 +8497,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     const pages = [];
     const chStarts = [];
     const termDefPages = {};
+    const tickerDefPages = {};
     const splitTables = [];
     let curPg = null;
     let curCh = null;
@@ -7877,6 +8626,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         if (sents.length >= 2) {
           const flowId = pEl.getAttribute('data-flow-id') || '';
           let sIdx = 0;
+          let pChunk = 0;
           while (sIdx < sents.length) {
             const subP = document.createElement('p');
             if (pEl.className) subP.className = pEl.className;
@@ -7900,14 +8650,16 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
               curPg.body.removeChild(subP);
               if (!hasNonHeadingContent(curPg.body)) {
                 subP.innerHTML = sents[sIdx];
-                if (flowId) subP.setAttribute('data-flow-id', flowId);
+                if (flowId) subP.setAttribute('data-flow-id', pChunk === 0 ? flowId : (flowId + '-p' + pChunk));
                 curPg.body.appendChild(subP);
+                pChunk++;
                 sIdx++;
               } else {
                 openMobPage(curCh, false);
               }
             } else {
-              if (flowId) subP.setAttribute('data-flow-id', flowId);
+              if (flowId) subP.setAttribute('data-flow-id', pChunk === 0 ? flowId : (flowId + '-p' + pChunk));
+              pChunk++;
               if (sIdx < sents.length) openMobPage(curCh, false);
             }
           }
@@ -8077,6 +8829,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         const sub = document.createElement(tag);
         if (listEl.className) sub.className = listEl.className;
         if (listEl.hasAttribute('data-term-def')) sub.setAttribute('data-term-def', listEl.getAttribute('data-term-def'));
+        if (listEl.hasAttribute('data-ticker-def')) sub.setAttribute('data-ticker-def', listEl.getAttribute('data-ticker-def'));
         if (flowId) sub.setAttribute('data-flow-id', flowId);
         if (tag === 'ol' && startN !== 1) sub.setAttribute('start', String(startN));
         const holder = wrapFn(sub);
@@ -8215,35 +8968,27 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         continue;
       }
 
-      openMobPage(ch, true);
-      chStarts.push({ id: ch.id, nav: ch.nav, shortNav: ch.shortNav, pageIdx: pages.length - 1 });
-
       const temp = document.createElement('div');
-      temp.innerHTML = ch.bridgeHtml + ch.headerHtml + ch.bodyHtml;
-      applyResolvedChartSrcs(temp);
-
-      if (ch.isGlossary) {
-        const kids = Array.from(temp.children);
-        for (let k = 0; k < kids.length; k++) {
-          const el = kids[k];
-          if (el.tagName === 'H2') {
-            const tm = el.textContent.trim().match(/^(Rn|U13612|W13612|A136|S12|MA10)\b/);
-            if (tm) {
-              el.setAttribute('data-term-def', tm[1]);
-              if (kids[k + 1] && (kids[k + 1].tagName === 'UL' || kids[k + 1].tagName === 'P')) {
-                kids[k + 1].setAttribute('data-term-def', tm[1]);
-              }
-            }
-          }
-        }
+      if (ch.isTickerGlossary) {
+        const gCov = createMobPage(pages.length + 1, '', {
+          isCover: true,
+          chapterId: ch.id,
+          coverHtml: ch.glossaryCoverHtml
+        });
+        pages.push(gCov.el);
+        chStarts.push({ id: ch.id, nav: ch.nav, shortNav: ch.shortNav, pageIdx: pages.length - 1 });
+        openMobPage(ch, true);
+        temp.innerHTML = ch.bodyHtml;
+      } else {
+        openMobPage(ch, true);
+        chStarts.push({ id: ch.id, nav: ch.nav, shortNav: ch.shortNav, pageIdx: pages.length - 1 });
+        temp.innerHTML = ch.bridgeHtml + ch.headerHtml + ch.bodyHtml;
       }
-
-      annotateTermRefsInElement(temp);
+      applyResolvedChartSrcs(temp);
+      prepareChapterAnnotations(temp, ch);
 
       const flowNodes = Array.from(temp.children);
-      for (let f = 0; f < flowNodes.length; f++) {
-        flowNodes[f].setAttribute('data-flow-id', 'ch' + s + '-b' + f);
-      }
+      assignFlowIds(flowNodes, s);
       for (let f = 0; f < flowNodes.length; f++) {
         placeMobNode(flowNodes[f], flowNodes[f + 1] || null, false);
       }
@@ -8251,6 +8996,18 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
 
     if (curPg && curPg.el.parentNode === host) host.removeChild(curPg.el);
     document.body.removeChild(host);
+
+    // Build exact final mobile screen indices for 부록 A terms & 별책 34 tickers
+    pages.forEach(function (pg, idx) {
+      pg.querySelectorAll('h2[data-term-def]').forEach(function (h) {
+        const k = h.getAttribute('data-term-def');
+        if (termDefPages[k] === undefined) termDefPages[k] = idx;
+      });
+      pg.querySelectorAll('h2[data-ticker-def]').forEach(function (h) {
+        const tk = h.getAttribute('data-ticker-def');
+        if (tickerDefPages[tk] === undefined) tickerDefPages[tk] = idx;
+      });
+    });
 
     // Update total count in mobile page footers
     const total = pages.length;
@@ -8288,6 +9045,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     state.mobPages = pages;
     state.mobChapterStarts = chStarts;
     state.mobTermDefPages = termDefPages;
+    state.mobTickerDefPages = tickerDefPages;
     state.mobSplitTables = splitTables;
 
     // Anchor back to exact paragraph after font-size / theme / rotation reflow!
@@ -8298,13 +9056,43 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
       fontSize: state.mobFontSize,
       totalScreens: pages.length,
       turnEffect: state.turnEffect,
-      splitTables: splitTables
+      splitTables: splitTables,
+      tickerDefPages: tickerDefPages
     };
+  }
+
+  function getActiveTargetAnchorFromPages(pageEls) {
+    if (!state.navStack || state.navStack.length === 0) return null;
+    const top = state.navStack[state.navStack.length - 1];
+    for (let i = 0; i < pageEls.length; i++) {
+      const pg = pageEls[i];
+      if (!pg) continue;
+      const cid = pg.getAttribute('data-chapter-id') || '';
+      if (top.kind === 'ticker') {
+        const th = pg.querySelector('h2[data-ticker-def="' + top.targetKey + '"]');
+        if (th) return { tickerDef: top.targetKey, flowId: th.getAttribute('data-flow-id') || '', chapterId: cid };
+      } else if (top.kind === 'term') {
+        const tm = pg.querySelector('h2[data-term-def="' + top.targetKey + '"]');
+        if (tm) return { termDef: top.targetKey, flowId: tm.getAttribute('data-flow-id') || '', chapterId: cid };
+      }
+    }
+    return null;
   }
 
   function getAnchorFromPage(pg) {
     if (!pg) return null;
-    const el = pg.querySelector('[data-flow-id]');
+    const activeTarget = getActiveTargetAnchorFromPages([pg]);
+    if (activeTarget) return activeTarget;
+    // Prefer the first leaf [data-flow-id] (exact <li>, <tr>, <p>, <h2>) instead of an outer split container
+    const allFlow = pg.querySelectorAll('[data-flow-id]');
+    let leafEl = null;
+    for (let i = 0; i < allFlow.length; i++) {
+      if (!allFlow[i].querySelector('[data-flow-id]')) {
+        leafEl = allFlow[i];
+        break;
+      }
+    }
+    const el = leafEl || allFlow[0] || null;
     return {
       flowId: el ? el.getAttribute('data-flow-id') : '',
       chapterId: pg.getAttribute('data-chapter-id') || ''
@@ -8316,20 +9104,55 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   }
 
   function getCurrentPrintAnchor() {
+    const pair = getSpreadPair(state.pageIdx);
+    const visible = [];
+    if (pair.left !== null && state.masterPages[pair.left]) visible.push(state.masterPages[pair.left]);
+    if (pair.right !== null && state.masterPages[pair.right]) visible.push(state.masterPages[pair.right]);
+    const activeTarget = getActiveTargetAnchorFromPages(visible);
+    if (activeTarget) return activeTarget;
     return getAnchorFromPage(state.masterPages[state.pageIdx]);
   }
 
   function findPageIdxByAnchor(pageList, anchor, fallbackIdx) {
     const safeFallback = Math.max(0, Math.min(pageList.length - 1, fallbackIdx || 0));
     if (!anchor || !pageList || pageList.length === 0) return safeFallback;
+    if (typeof anchor !== 'string') {
+      // 1. Exact interactive element UID (clicked ticker / calculation term / strategy link)
+      if (anchor.uid) {
+        const uidSel = '[data-nav-uid="' + anchor.uid + '"], [data-term-uid="' + anchor.uid + '"]';
+        for (let i = 0; i < pageList.length; i++) {
+          if (pageList[i].querySelector(uidSel)) return i;
+        }
+      }
+      // 2. Exact glossary ticker heading
+      if (anchor.tickerDef) {
+        const tkSel = 'h2[data-ticker-def="' + anchor.tickerDef + '"]';
+        for (let i = 0; i < pageList.length; i++) {
+          if (pageList[i].querySelector(tkSel)) return i;
+        }
+      }
+      // 3. Exact Appendix A term heading
+      if (anchor.termDef) {
+        const tmSel = 'h2[data-term-def="' + anchor.termDef + '"]';
+        for (let i = 0; i < pageList.length; i++) {
+          if (pageList[i].querySelector(tmSel)) return i;
+        }
+      }
+    }
     const fid = typeof anchor === 'string' ? anchor : (anchor.flowId || '');
     const cid = typeof anchor === 'string' ? '' : (anchor.chapterId || '');
     if (fid) {
       for (let i = 0; i < pageList.length; i++) {
         if (pageList[i].querySelector('[data-flow-id="' + fid + '"]')) return i;
       }
-      // Cross-mode fallback when a LOCK block is whole in one mode (chX-bY) and unpacked in the other (chX-bY-kN)
-      const baseFid = fid.replace(/-k\d+$/, '');
+      // Fallback stripping paragraph/list/table split suffix first, then lock child suffix
+      let baseFid = fid.replace(/-(?:p|li|tr)\d+$/, '');
+      if (baseFid !== fid) {
+        for (let i = 0; i < pageList.length; i++) {
+          if (pageList[i].querySelector('[data-flow-id="' + baseFid + '"]')) return i;
+        }
+      }
+      baseFid = baseFid.replace(/-k\d+$/, '');
       for (let i = 0; i < pageList.length; i++) {
         if (
           pageList[i].querySelector('[data-flow-id="' + baseFid + '"]') ||
@@ -8617,9 +9440,6 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     overlay.classList.remove('hidden');
     requestAnimationFrame(function () {
       setTimeout(function () {
-        state.termReturn = null;
-        clearTermHighlights();
-        termReturnPill.classList.remove('show');
         paginateMobileReflow(anchor);
         renderActiveView();
         overlay.classList.add('hidden');
@@ -8679,7 +9499,12 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     state.lbOpenAnchor = null;
     state.lbPendingResize = false;
     if (!fromPopstate && history.state && history.state.canaryLightbox) {
-      try { history.back(); } catch (_) {}
+      pendingHistoryBacks++;
+      try {
+        history.back();
+      } catch (_) {
+        pendingHistoryBacks = Math.max(0, pendingHistoryBacks - 1);
+      }
     }
     const curW = window.innerWidth || 0;
     const curH = window.innerHeight || 0;
@@ -8696,7 +9521,10 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   document.getElementById('lb-zoom-out').addEventListener('click', function () { lbZoom = Math.max(100, lbZoom - 30); applyLbZoom(); });
   document.getElementById('lb-zoom-reset').addEventListener('click', function () { lbZoom = 100; applyLbZoom(); });
 
-  /* ── Interactive Calculation Term Jump & Return (Works in PC, Tablet & Mobile Mode!) ── */
+  /* ── Interactive 5-Step Return Stack (Calculation Terms + Asset Tickers + Glossary Strategy Links) ── */
+  const MAX_NAV_STACK = 5;
+  let pendingHistoryBacks = 0;
+
   function clearTermHighlights() {
     document.querySelectorAll('.term-target-active').forEach(function (el) {
       el.classList.remove('term-target-active');
@@ -8706,42 +9534,95 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     });
   }
 
+  function clearNavStack() {
+    state.navStack = [];
+    clearTermHighlights();
+    termReturnPill.classList.remove('show');
+  }
+
+  function getOriginAnchorForEl(el) {
+    const fallback = state.isMobileMode ? getCurrentMobAnchor() : getCurrentPrintAnchor();
+    if (!el || !el.closest) return fallback;
+    const uid = el.getAttribute ? (el.getAttribute('data-nav-uid') || el.getAttribute('data-term-uid') || '') : '';
+    const flowEl = el.closest('[data-flow-id]');
+    const pageEl = el.closest('.book-page, .mob-page');
+    const fid = flowEl ? (flowEl.getAttribute('data-flow-id') || '') : (fallback ? fallback.flowId : '');
+    const cid = (pageEl && pageEl.getAttribute('data-chapter-id')) || (fallback ? fallback.chapterId : '');
+    return { uid: uid, flowId: fid, chapterId: cid };
+  }
+
+  function getCurrentOriginShortLabel() {
+    const inMob = state.isMobileMode;
+    const list = inMob ? state.mobChapterStarts : state.chapterStartPages;
+    const curIdx = inMob ? state.mobPageIdx : state.pageIdx;
+    let lbl = '읽던 자리';
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (list[i].pageIdx <= curIdx) {
+        lbl = list[i].shortNav || list[i].nav || lbl;
+        break;
+      }
+    }
+    return lbl;
+  }
+
+  function pushNavReturn(entry) {
+    state.navStack.push(entry);
+    if (state.navStack.length > MAX_NAV_STACK) {
+      state.navStack.shift();
+    }
+    try { history.pushState({ canaryNavReturn: true, depth: state.navStack.length }, ''); } catch (_) {}
+  }
+
   function applyActiveTermHighlight() {
     clearTermHighlights();
-    if (!state.termReturn) {
+    if (!state.navStack || state.navStack.length === 0) {
       termReturnPill.classList.remove('show');
       return;
     }
-    const ret = state.termReturn;
+
+    const ret = state.navStack[state.navStack.length - 1];
+    const depth = state.navStack.length;
     const inMob = state.isMobileMode;
-    const defPageIdx = inMob ? state.mobTermDefPages[ret.termKey] : state.termDefPages[ret.termKey];
     const isScroll = !inMob && getEffectiveViewMode() === 'scroll';
     const curIdx = inMob ? state.mobPageIdx : state.pageIdx;
     const pair = inMob ? { left: null, right: curIdx } : getSpreadPair(curIdx);
-    const onDefPage = isScroll || curIdx === defPageIdx || pair.left === defPageIdx || pair.right === defPageIdx;
 
-    if (!onDefPage) {
-      termReturnPill.classList.remove('show');
-      return;
-    }
-
-    const unit = inMob ? '화면' : '쪽';
     termReturnPill.innerHTML =
-      '<span class="pill-k">↩ 돌아가기</span>' +
-      '<span>읽던 ' + (ret.pageIdx + 1) + unit + ' 복귀 (' + escapeHtml(ret.termToken) + ')</span>';
+      '<span class="pill-k">← 읽던 곳으로</span>' +
+      '<span>' + escapeHtml(ret.originLabel || '이전 위치') + '</span>' +
+      '<span class="pill-count" aria-label="남은 단계 ' + depth + '">' + depth + '</span>';
     termReturnPill.classList.add('show');
 
     const scope = inMob ? mobReader : (isScroll ? root : readerShell);
-    const matched = scope.querySelectorAll('[data-term-def="' + ret.termKey + '"]');
-    matched.forEach(function (el) {
-      el.classList.add('term-target-active');
-      if (el.tagName === 'H2' && !el.querySelector('.term-back-badge')) {
-        const badge = document.createElement('span');
-        badge.className = 'term-back-badge';
-        badge.textContent = '↩ ' + (ret.pageIdx + 1) + unit + '으로 복귀';
-        el.appendChild(badge);
+    if (ret.kind === 'term') {
+      const defPageIdx = inMob ? state.mobTermDefPages[ret.targetKey] : state.termDefPages[ret.targetKey];
+      const onDef = isScroll || curIdx === defPageIdx || pair.left === defPageIdx || pair.right === defPageIdx;
+      if (onDef) {
+        scope.querySelectorAll('[data-term-def="' + ret.targetKey + '"]').forEach(function (el) {
+          el.classList.add('term-target-active');
+          if (el.tagName === 'H2' && !el.querySelector('.term-back-badge')) {
+            const badge = document.createElement('span');
+            badge.className = 'term-back-badge';
+            badge.textContent = '← 읽던 곳으로';
+            el.appendChild(badge);
+          }
+        });
       }
-    });
+    } else if (ret.kind === 'ticker') {
+      const defPageIdx = inMob ? state.mobTickerDefPages[ret.targetKey] : state.tickerDefPages[ret.targetKey];
+      const onDef = isScroll || curIdx === defPageIdx || pair.left === defPageIdx || pair.right === defPageIdx;
+      if (onDef) {
+        scope.querySelectorAll('[data-ticker-def="' + ret.targetKey + '"]').forEach(function (el) {
+          el.classList.add('term-target-active');
+          if (el.tagName === 'H2' && !el.querySelector('.term-back-badge')) {
+            const badge = document.createElement('span');
+            badge.className = 'term-back-badge';
+            badge.textContent = '← 읽던 곳으로';
+            el.appendChild(badge);
+          }
+        });
+      }
+    }
   }
 
   function jumpToTermDefinition(termEl) {
@@ -8753,7 +9634,8 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     if (defPageIdx === undefined) return;
 
     const curIdx = inMob ? state.mobPageIdx : state.pageIdx;
-    if (state.termReturn && state.termReturn.termKey === key) {
+    const top = state.navStack.length > 0 ? state.navStack[state.navStack.length - 1] : null;
+    if (top && top.kind === 'term' && top.targetKey === key) {
       const pair = inMob ? { left: null, right: curIdx } : getSpreadPair(curIdx);
       if (curIdx === defPageIdx || pair.left === defPageIdx || pair.right === defPageIdx) {
         returnFromTerm(false);
@@ -8764,15 +9646,16 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     const hostPage = termEl.closest('.book-page, .mob-page');
     const originPageIdx = hostPage ? (parseInt(hostPage.getAttribute('data-page'), 10) - 1) : curIdx;
 
-    state.termReturn = {
-      pageIdx: Math.max(0, originPageIdx),
-      scrollY: window.scrollY,
-      termToken: token,
-      termKey: key,
+    pushNavReturn({
+      kind: 'term',
+      targetKey: key,
+      label: token,
+      originLabel: getCurrentOriginShortLabel(),
+      originAnchor: getOriginAnchorForEl(termEl),
+      originPageIdx: Math.max(0, originPageIdx),
+      originScrollY: window.scrollY,
       originUid: uid
-    };
-
-    try { history.pushState({ canaryTermReturn: true }, ''); } catch (_) {}
+    });
 
     navigateToPage(defPageIdx, { instant: true });
     if (!inMob && getEffectiveViewMode() === 'scroll') {
@@ -8782,40 +9665,123 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     setTimeout(applyActiveTermHighlight, 60);
   }
 
-  function returnFromTerm(fromPopstate) {
-    if (!state.termReturn) return;
-    const ret = state.termReturn;
-    state.termReturn = null;
-    clearTermHighlights();
-    termReturnPill.classList.remove('show');
+  function jumpToTickerDefinition(tickerEl) {
+    if (!state.tickerLinksOn && !tickerEl.classList.contains('glossary-toc-tk')) return;
+    const tk = tickerEl.getAttribute('data-ticker');
+    const uid = tickerEl.getAttribute('data-nav-uid') || '';
+    if (!tk) return;
+    const inMob = state.isMobileMode;
+    const defPageIdx = inMob ? state.mobTickerDefPages[tk] : state.tickerDefPages[tk];
+    if (defPageIdx === undefined) return;
 
-    if (!fromPopstate && history.state && history.state.canaryTermReturn) {
-      try { history.back(); } catch (_) {}
+    const curIdx = inMob ? state.mobPageIdx : state.pageIdx;
+    const hostPage = tickerEl.closest('.book-page, .mob-page');
+    const originPageIdx = hostPage ? (parseInt(hostPage.getAttribute('data-page'), 10) - 1) : curIdx;
+
+    pushNavReturn({
+      kind: 'ticker',
+      targetKey: tk,
+      label: tk,
+      originLabel: getCurrentOriginShortLabel(),
+      originAnchor: getOriginAnchorForEl(tickerEl),
+      originPageIdx: Math.max(0, originPageIdx),
+      originScrollY: window.scrollY,
+      originUid: uid
+    });
+
+    navigateToPage(defPageIdx, { instant: true });
+    if (!inMob && getEffectiveViewMode() === 'scroll') {
+      const defEl = root.querySelector('h2[data-ticker-def="' + tk + '"]');
+      if (defEl) defEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    setTimeout(applyActiveTermHighlight, 60);
+  }
+
+  function jumpToStrategyChapter(stratEl) {
+    const name = stratEl.getAttribute('data-strat-name');
+    const uid = stratEl.getAttribute('data-nav-uid') || '';
+    if (!name) return;
+    const inMob = state.isMobileMode;
+    const list = inMob ? state.mobChapterStarts : state.chapterStartPages;
+    const hit = list.find(function (c) { return c.shortNav === name; });
+    if (!hit) return;
+
+    const curIdx = inMob ? state.mobPageIdx : state.pageIdx;
+    const hostPage = stratEl.closest('.book-page, .mob-page');
+    const originPageIdx = hostPage ? (parseInt(hostPage.getAttribute('data-page'), 10) - 1) : curIdx;
+
+    pushNavReturn({
+      kind: 'strategy',
+      targetKey: hit.id,
+      label: name,
+      originLabel: getCurrentOriginShortLabel(),
+      originAnchor: getOriginAnchorForEl(stratEl),
+      originPageIdx: Math.max(0, originPageIdx),
+      originScrollY: window.scrollY,
+      originUid: uid
+    });
+
+    navigateToPage(hit.pageIdx, { instant: true });
+    setTimeout(applyActiveTermHighlight, 60);
+  }
+
+  function returnFromTerm(fromPopstate) {
+    if (!state.navStack || state.navStack.length === 0) return;
+    const ret = state.navStack.pop();
+    clearTermHighlights();
+
+    if (!fromPopstate && history.state && history.state.canaryNavReturn) {
+      pendingHistoryBacks++;
+      try {
+        history.back();
+      } catch (_) {
+        pendingHistoryBacks = Math.max(0, pendingHistoryBacks - 1);
+      }
     }
 
-    if (!state.isMobileMode && getEffectiveViewMode() === 'scroll') {
-      state.pageIdx = ret.pageIdx;
-      window.scrollTo({ top: ret.scrollY, behavior: 'smooth' });
+    const inMob = state.isMobileMode;
+    const pageList = inMob ? state.mobPages : state.masterPages;
+    const lookupAnchor = Object.assign({}, ret.originAnchor || {});
+    if (ret.originUid && !lookupAnchor.uid) lookupAnchor.uid = ret.originUid;
+    const targetIdx = findPageIdxByAnchor(pageList, lookupAnchor, ret.originPageIdx);
+
+    if (!inMob && getEffectiveViewMode() === 'scroll') {
+      state.pageIdx = targetIdx;
+      let targetEl = ret.originUid
+        ? root.querySelector('[data-nav-uid="' + ret.originUid + '"], [data-term-uid="' + ret.originUid + '"]')
+        : null;
+      if (!targetEl && ret.originAnchor && ret.originAnchor.flowId) {
+        targetEl = root.querySelector('[data-flow-id="' + ret.originAnchor.flowId + '"]');
+      }
+      if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      else if (pageList[targetIdx]) pageList[targetIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else window.scrollTo({ top: ret.originScrollY || 0, behavior: 'smooth' });
       syncReaderChrome();
     } else {
-      navigateToPage(ret.pageIdx, { instant: true });
+      navigateToPage(targetIdx, { instant: true });
     }
 
-    if (ret.originUid) {
-      setTimeout(function () {
-        document.querySelectorAll('[data-term-uid="' + ret.originUid + '"]').forEach(function (el) {
+    setTimeout(function () {
+      applyActiveTermHighlight();
+      if (ret.originUid) {
+        document.querySelectorAll('[data-nav-uid="' + ret.originUid + '"], [data-term-uid="' + ret.originUid + '"]').forEach(function (el) {
           el.classList.add('term-returned-flash');
           setTimeout(function () { el.classList.remove('term-returned-flash'); }, 950);
         });
-      }, 90);
-    }
+      }
+    }, 90);
   }
 
-  // Delegated click & touch guard for TOC links, calculation terms, charts, and wide tables
+  // Delegated click & touch guard for TOC links, calculation terms, tickers, glossary strategy links, charts, and wide tables
   function handleInteractiveStart(ev) {
     const t = ev.target;
     if (!t || !t.closest) return;
-    if (t.closest('[data-goto-page], .term-ref, .term-target-active, .term-back-badge, figure.fig-box')) {
+    if (t.closest('[data-goto-page], .term-ref, .strat-ref, .term-target-active, .term-back-badge, figure.fig-box')) {
+      ev.stopPropagation();
+      return;
+    }
+    const tkHit = t.closest('.ticker-ref');
+    if (tkHit && (state.tickerLinksOn || tkHit.classList.contains('glossary-toc-tk'))) {
       ev.stopPropagation();
       return;
     }
@@ -8836,18 +9802,33 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
       ev.stopPropagation();
       const idx = parseInt(tocLink.getAttribute('data-goto-page'), 10);
       if (!isNaN(idx)) {
-        state.termReturn = null;
-        clearTermHighlights();
-        termReturnPill.classList.remove('show');
+        clearNavStack();
         navigateToPage(idx);
       }
       return;
     }
 
     const backHit = t.closest('.term-back-badge, .term-target-active');
-    if (backHit && state.termReturn) {
+    if (backHit && state.navStack.length > 0) {
+      // Allow clicking interactive strategy/ticker links inside a highlighted glossary entry without popping!
+      if (!t.closest('.strat-ref, .ticker-ref, .term-ref')) {
+        ev.stopPropagation();
+        returnFromTerm(false);
+        return;
+      }
+    }
+
+    const stratEl = t.closest('.strat-ref');
+    if (stratEl) {
       ev.stopPropagation();
-      returnFromTerm(false);
+      jumpToStrategyChapter(stratEl);
+      return;
+    }
+
+    const tickerEl = t.closest('.ticker-ref');
+    if (tickerEl && (state.tickerLinksOn || tickerEl.classList.contains('glossary-toc-tk'))) {
+      ev.stopPropagation();
+      jumpToTickerDefinition(tickerEl);
       return;
     }
 
@@ -8870,11 +9851,15 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   });
 
   window.addEventListener('popstate', function () {
+    if (pendingHistoryBacks > 0) {
+      pendingHistoryBacks--;
+      return;
+    }
     if (chartLightbox.classList.contains('open')) {
       closeChartLightbox(true);
       return;
     }
-    if (state.termReturn) {
+    if (state.navStack.length > 0) {
       returnFromTerm(true);
     }
   });
@@ -8884,9 +9869,6 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
 
   /* ── Full Rebuild Pipeline (Format or Chapter-Start Change on PC/Tablet) ── */
   function rebuildBook(message) {
-    state.termReturn = null;
-    clearTermHighlights();
-    termReturnPill.classList.remove('show');
     overlayMsg.textContent = message || '판형에 맞춰 실제 쪽을 나누는 중입니다…';
     overlay.classList.remove('hidden');
 
@@ -8949,6 +9931,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
         '<tr><th>책장 넘김 효과 (4종 선택)</th><td><strong>' + (FX_LABELS[state.turnEffect] || state.turnEffect) + '</strong>' + (state.turnEffect === 'curl' ? (state.stAvailable ? ' [StPageFlip 로드됨]' : ' [오프라인 폴백]') : '') + '</td></tr>' +
         '<tr><th>쪽 나누기 엔진</th><td>내장 물리 치수 + 모바일 리플로우 DOM Paginator (외부 의존성 없음 · 긴 표 <code>thead</code> 반복)</td></tr>' +
         '<tr><th>차트 이미지 내장</th><td><strong>' + countEmbeddedCharts() + ' / ' + EXPECTED_CHARTS.length + '장</strong> ' + (countEmbeddedCharts() >= EXPECTED_CHARTS.length ? '(단일 파일 완성 ✓)' : '(외부 img 폴더 참조 중)') + '</td></tr>' +
+        '<tr><th>별책 티커 사전·링크</th><td><strong>34종 (ETF 28 + 상장 전 대체 6)</strong> · F안 전체 칩 (' + (state.tickerLinksOn ? '현재 켬' : '현재 끔') + ') · 5단계 앵커 돌아가기 스택</td></tr>' +
         '<tr><th>동작 줄이기 설정</th><td>' + (prefersReduced ? '감지됨 (최초 기본: 효과 없음)' : '미설정 (최초 기본: 2번 옆으로 밀기)') + '</td></tr>' +
       '</table>' +
       '<h4 style="margin:10px 0 4px; color:var(--forest-dark);">쪽 경계에 나뉜 표 목록 (' + activeSplits.length + '건)</h4>' +
@@ -8975,12 +9958,18 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
   });
 
   navSel.addEventListener('change', function () {
-    state.termReturn = null;
-    clearTermHighlights();
-    termReturnPill.classList.remove('show');
+    clearNavStack();
     navigateToPage(parseInt(navSel.value, 10));
     toolbar.classList.remove('menu-open');
   });
+
+  function toggleTickerLinks() {
+    state.tickerLinksOn = !state.tickerLinksOn;
+    savePref('tickerLinks', state.tickerLinksOn ? '1' : '0');
+    applyTickerLinksUI();
+  }
+  if (btnTickerToggle) btnTickerToggle.addEventListener('click', toggleTickerLinks);
+  if (mobBtnTickerToggle) mobBtnTickerToggle.addEventListener('click', toggleTickerLinks);
 
   document.querySelectorAll('[data-view]').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -9064,9 +10053,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
 
   /* ── Mobile Reading Mode Control Event Wiring ── */
   mobChapterNav.addEventListener('change', function () {
-    state.termReturn = null;
-    clearTermHighlights();
-    termReturnPill.classList.remove('show');
+    clearNavStack();
     mobNavigateTo(parseInt(mobChapterNav.value, 10), { instant: true });
     closeMobDrawer();
   });
@@ -9111,9 +10098,6 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     state.userModeChoice = 'print';
     savePref('readerMode', 'print');
     state.isMobileMode = false;
-    state.termReturn = null;
-    clearTermHighlights();
-    termReturnPill.classList.remove('show');
     if (!state.printPaginated) paginateAll();
     state.pageIdx = findPageIdxByAnchor(state.masterPages, anchor, state.pageIdx);
     if (!state.viewPinned) {
@@ -9132,7 +10116,11 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
 
   // Mobile center tap hides/shows floating bars; left/right edge tap turns screen
   mobStage.addEventListener('click', function (e) {
-    if (e.target.closest('[data-goto-page], .term-ref, .term-target-active, .term-back-badge, figure.fig-box, .table-wrap, a, button, select')) {
+    if (e.target.closest('[data-goto-page], .term-ref, .strat-ref, .term-target-active, .term-back-badge, figure.fig-box, .table-wrap, a, button, select')) {
+      return;
+    }
+    const tkHit = e.target.closest('.ticker-ref');
+    if (tkHit && (state.tickerLinksOn || tkHit.classList.contains('glossary-toc-tk'))) {
       return;
     }
     const rect = mobStage.getBoundingClientRect();
@@ -9330,7 +10318,7 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     if (e.key === 'Escape') {
       if (chartLightbox.classList.contains('open')) { closeChartLightbox(); return; }
       if (diagModal.classList.contains('open')) { diagModal.classList.remove('open'); return; }
-      if (state.termReturn) { returnFromTerm(false); return; }
+      if (state.navStack.length > 0) { returnFromTerm(false); return; }
     }
     if (!state.isMobileMode && getEffectiveViewMode() === 'scroll') return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); flipNext(); }
@@ -9387,12 +10375,6 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
     const nowMobile = shouldUseMobileMode();
     const modeChanged = nowMobile !== prevMobile;
     state.isMobileMode = nowMobile;
-
-    if (modeChanged) {
-      state.termReturn = null;
-      clearTermHighlights();
-      termReturnPill.classList.remove('show');
-    }
 
     if (nowMobile) {
       const vw = window.innerWidth || 384;
