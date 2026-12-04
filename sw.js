@@ -1,6 +1,6 @@
 // 카나리 책 오프라인 캐시. 판 번호는 release.py가 index.html·version.json과 함께 찍는다.
 // 책 본문은 늘 인터넷에서 새로 받고(CDN 캐시도 건너뜀), 인터넷이 없을 때만 저장본을 연다.
-const VERSION = 'canary-book-202612041629';
+const VERSION = 'canary-book-202612042006';
 const FONTS = 'canary-book-fonts';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'vendor/page-flip.browser.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
