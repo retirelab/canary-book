@@ -1453,8 +1453,32 @@
     background: rgba(250, 204, 21, 0.28);
     color: var(--forest-dark);
   }
-  /* Interactive Asset Ticker Chip Links (Option F + D · Screen Only · Hidden in Print & when Switch OFF!) */
+  /* Interactive Asset Ticker Links (Option B: Green Bold Inline + Option F Switch · Screen Only · Plain in Print & Switch OFF!) */
   .ticker-ref {
+    display: inline;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: 700;
+    color: #1F6B4F;
+    background: none;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    transition: color 0.14s;
+  }
+  .ticker-ref:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .ticker-ref:focus-visible {
+    outline: 2px solid var(--canary);
+    outline-offset: 1px;
+  }
+  /* Glossary TOC quick-jump button list keeps chip appearance (not inside justified prose) */
+  .ticker-ref.glossary-toc-tk {
     display: inline-block;
     font-family: var(--font-mono);
     font-size: 0.86em;
@@ -1467,13 +1491,14 @@
     padding: 0 4px;
     margin: 0 0.5px;
     vertical-align: baseline;
-    cursor: pointer;
+    text-decoration: none;
     transition: background 0.14s, border-color 0.14s, color 0.14s;
   }
-  .ticker-ref:hover {
+  .ticker-ref.glossary-toc-tk:hover {
     background: #E5DAC6;
     border-color: var(--canary);
     color: var(--forest-dark);
+    text-decoration: none;
   }
   body.tickers-off .ticker-ref:not(.glossary-toc-tk) {
     display: inline;
@@ -1482,16 +1507,16 @@
     font-weight: inherit;
     line-height: inherit;
     color: inherit;
-    background: transparent;
+    background: none;
     border: none;
     border-radius: 0;
     padding: 0;
     margin: 0;
+    text-decoration: none;
     cursor: inherit;
   }
   body.tickers-off .ticker-ref:not(.glossary-toc-tk):hover {
-    background: transparent;
-    border-color: transparent;
+    text-decoration: none;
     color: inherit;
   }
   .strat-ref {
@@ -1599,12 +1624,18 @@
     background: var(--forest);
   }
   @keyframes returnPulse {
-    0%   { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.7); }
-    100% { box-shadow: 0 0 0 12px rgba(234, 179, 8, 0); }
+    0%   { text-decoration-color: rgba(234, 179, 8, 1); box-shadow: inset 0 -0.32em 0 rgba(250, 204, 21, 0.65); }
+    65%  { text-decoration-color: rgba(234, 179, 8, 0.9); box-shadow: inset 0 -0.26em 0 rgba(250, 204, 21, 0.42); }
+    100% { text-decoration-color: rgba(234, 179, 8, 0); box-shadow: inset 0 -0.26em 0 rgba(250, 204, 21, 0); }
   }
   .term-returned-flash {
-    background: rgba(250, 204, 21, 0.42) !important;
-    animation: returnPulse 0.85s ease-out;
+    background: none !important;
+    text-decoration: underline;
+    text-decoration-thickness: 2.5px;
+    text-underline-offset: 2px;
+    text-decoration-color: rgba(234, 179, 8, 0.95);
+    box-shadow: inset 0 -0.28em 0 rgba(250, 204, 21, 0.48);
+    animation: returnPulse 0.95s ease-out;
   }
 
   /* ── Mobile Dedicated Reflow Reading Mode (< 600px, Zero scale() blur!) ── */
@@ -1640,6 +1671,7 @@
     --m-rule: #D9D2C5;
     --m-neg: #9E3B2E;
     --m-pos: #1F4B3C;
+    --m-ticker: #1F6B4F;
     --m-font: var(--font-serif-body);
     --m-title-font: var(--font-serif-title);
     --m-size: 17px;
@@ -1659,21 +1691,21 @@
   }
   /* Mobile Theme Presets (Default: Style 1 — 명조 17px · 넉넉한 여백) */
   .mobile-reader.mob-style-1 {
-    --m-bg: #FAF7F2; --m-ink: #23201C; --m-font: var(--font-serif-body);
+    --m-bg: #FAF7F2; --m-ink: #23201C; --m-ticker: #1F6B4F; --m-font: var(--font-serif-body);
     --m-title-font: var(--font-serif-title); --m-lh: 1.74; --m-px: 20px;
   }
   .mobile-reader.mob-style-2 {
-    --m-bg: #FCFBF8; --m-ink: #1E1C19; --m-font: var(--font-sans);
+    --m-bg: #FCFBF8; --m-ink: #1E1C19; --m-ticker: #1F6B4F; --m-font: var(--font-sans);
     --m-title-font: var(--font-sans); --m-lh: 1.62; --m-px: 14px;
   }
   .mobile-reader.mob-style-3 {
-    --m-bg: #F8F4EC; --m-ink: #26221D; --m-surface: #EFEAE0; --m-font: var(--font-serif-body);
+    --m-bg: #F8F4EC; --m-ink: #26221D; --m-surface: #EFEAE0; --m-ticker: #1F6B4F; --m-font: var(--font-serif-body);
     --m-title-font: var(--font-serif-title); --m-lh: 1.82; --m-px: 20px;
   }
   .mobile-reader.mob-style-4 {
     --m-bg: #141917; --m-surface: #1D2522; --m-card: #1A211E; --m-ink: #E6E2D8;
     --m-sub: #A5B0A9; --m-accent: #2C6B56; --m-gold: #FACC15; --m-sum-bg: #232A22;
-    --m-res-bg: #1A2D26; --m-rule: #2F3A35; --m-neg: #F87171; --m-pos: #6EE7B7;
+    --m-res-bg: #1A2D26; --m-rule: #2F3A35; --m-neg: #F87171; --m-pos: #6EE7B7; --m-ticker: #6EE7B7;
     --m-font: var(--font-sans); --m-title-font: var(--font-sans); --m-lh: 1.72;
     --m-px: 18px; --m-sticky-bg: #1C2622; --m-even-bg: #18201D;
   }
@@ -1987,18 +2019,19 @@
     color: var(--m-pos);
     border-bottom: 1.5px dotted var(--m-gold-bar);
   }
-  .mob-body .ticker-ref {
+  body:not(.tickers-off) .mob-body .ticker-ref:not(.glossary-toc-tk) {
+    color: var(--m-ticker);
+  }
+  .mob-body .ticker-ref.glossary-toc-tk {
     font-size: 0.85em;
     padding: 0.5px 5px;
     border-radius: 4px;
   }
-  body:not(.tickers-off) .mobile-reader.mob-style-4 .mob-body .ticker-ref,
   .mobile-reader.mob-style-4 .mob-body .ticker-ref.glossary-toc-tk {
     color: #D8EDE4;
     background: #22302B;
     border-color: #394E46;
   }
-  body:not(.tickers-off) .mobile-reader.mob-style-4 .mob-body .ticker-ref:hover,
   .mobile-reader.mob-style-4 .mob-body .ticker-ref.glossary-toc-tk:hover {
     background: #2C3E37;
     border-color: var(--m-gold);
