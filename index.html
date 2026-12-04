@@ -10480,5 +10480,35 @@ P는 분배금 재투자 기준 월말 가격(총수익 지수), t는 이번 달
 })();
 </script>
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+<script>/* 카나리 책: 열 때와 다시 볼 때 새 판이 있으면 자동으로 새로고침한다. 오프라인이면 아무것도 하지 않는다. */
+(function () {
+  var V = "canary-book-202612041548";
+  var busy = false;
+  function reloadNow() { location.reload(); }
+  function apply(v) {
+    try { if (sessionStorage.getItem("canaryReloadedFor") === v) return; sessionStorage.setItem("canaryReloadedFor", v); } catch (e) {}
+    var sw = navigator.serviceWorker;
+    if (sw && sw.controller) {
+      var done = false;
+      var go = function () { if (!done) { done = true; reloadNow(); } };
+      sw.addEventListener("controllerchange", go);
+      sw.getRegistration().then(function (r) { if (r) r.update(); }).catch(go);
+      setTimeout(go, 5000);
+    } else { reloadNow(); }
+  }
+  function check() {
+    if (busy || navigator.onLine === false) return;
+    busy = true;
+    fetch("version.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { busy = false; if (j && j.v && j.v !== V) apply(j.v); })
+      .catch(function () { busy = false; });
+  }
+  window.canaryBookVersion = V;
+  addEventListener("load", check);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") check(); });
+  addEventListener("online", check);
+})();
+</script>
 </body>
 </html>
